@@ -36,6 +36,9 @@ const Breadcrumbs: React.FC<Props> = ({ routes }) => {
     }
   }, [pathname]);
 
+  // בדף הבית לא מציגים פירורי לחם
+  if (pathname === '/') return null;
+
   const crumbs = [...routeCrumbs, ...extra];
   if (!crumbs.length) return null;
 

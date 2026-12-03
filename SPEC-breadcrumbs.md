@@ -91,8 +91,11 @@ const appRoutes = useMemo(() => (
 - `/customer-portfolio/sherutim` — אותו דבר.
 - `/employee-portfolio/:section` — `LegacySectionRedirect` הפך ל-`index`, ו-`:itemId` ילד → `‹ <מקטע> ‹ <פריט>`.
 
-**לא שונה:** `/employee-portfolio/sherutim/:id` (שירות כדף מלא מתוך תיק עובד) — אח של `:section`, לכן
-`דף הבית ‹ תיק עובד ‹ <שירות>` בלי "שירותים דיגיטליים" באמצע.
+**route של מקטע + מזהה שלא מקונן תחת המקטע** (למשל `/employee-portfolio/sherutim/:id` — אח של `:section`):
+`useRouteCrumbs` מזהה route שה-path שלו מתחיל ב-id של מקטע (`SECTIONS`) ואחריו עוד segment, ומוסיף לפניו
+את פירור המקטע, עם קישור `<הורה>/<מקטע>` →
+`דף הבית ‹ תיק עובד ‹ שירותים דיגיטליים ‹ <שירות>`. לא מוסיפים כשההורה עצמו מקטע
+(`digital-objects/sherutim/:id` — אוברליי נשאר `‹ אובייקטים דיגיטליים ‹ <שירות>`).
 
 ### routes דינמיים מהתפריט
 

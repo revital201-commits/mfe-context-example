@@ -30,7 +30,11 @@ export const crumb = (label: CrumbLabel): CrumbHandle => ({ crumb: label });
 export const personCrumb = (prefix: string): CrumbLabel => ({ person }) =>
   person ? `${prefix} — ${person.firstName} ${person.lastName}` : prefix;
 
+/** התווית של מקטע לפי ה-id שלו (sherutim, digital-objects…); undefined אם זה לא מקטע */
+export const sectionLabel = (id: string | undefined): string | undefined =>
+  SECTIONS.find((s) => s.id === id)?.label;
+
 export const sectionCrumb: CrumbLabel = ({ params }) =>
-  SECTIONS.find((s) => s.id === params.section)?.label ?? params.section ?? null;
+  sectionLabel(params.section) ?? params.section ?? null;
 
 export const sherutCrumb: CrumbLabel = ({ sherutTitle }) => sherutTitle;
