@@ -3,7 +3,9 @@ import React, { Suspense, Component, ReactNode } from 'react';
 /** גבול שגיאה סביב טעינת MFE — מציג הודעה במקום להפיל את הדף */
 export class MFEErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
   state = { error: null };
+  /** React קורא לזה כשילד זורק שגיאה — שומר את השגיאה ב-state */
   static getDerivedStateFromError(error: Error) { return { error }; }
+  /** יש שגיאה — מציג את ההודעה; אחרת מרנדר את הילדים כרגיל */
   render() {
     if (this.state.error) {
       return (

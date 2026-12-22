@@ -49,11 +49,13 @@ export function useSherutim(objectType?: PersonType | null): UseSherutimResult {
 
   // הפריטים מגיעים ברשימה אחת מעורבת — מפרידים לפי type:
   // 'self' = קטגוריה, 'object' = שירות רגיל (כבר עם isFavorite).
+  // categoryList — רק הקטגוריות
   const categoryList = useMemo(
     () => items.filter((i): i is SherutCategory => i.type === 'self'),
     [items],
   );
 
+  // withFavorite — רק השירותים, ואם יש objectType — רק אלה שרלוונטיים לסוג האדם
   const withFavorite = useMemo<SherutWithFavorite[]>(
     () => items.filter((i): i is SherutWithFavorite =>
       i.type === 'object' && (!objectType || matchesObjectType(i, objectType))
@@ -61,6 +63,8 @@ export function useSherutim(objectType?: PersonType | null): UseSherutimResult {
     [items, objectType],
   );
 
+  // categories — לכל קטגוריה מצרפים את השירותים שלה (לפי idntObjectAv = idntObject של הקטגוריה).
+  // כשמסננים לפי objectType — קטגוריות ריקות מוסרות.
   const categories = useMemo<CategoryWithSherutim[]>(
     () => {
       const all = categoryList.map(category => ({
@@ -72,6 +76,7 @@ export function useSherutim(objectType?: PersonType | null): UseSherutimResult {
     [categoryList, withFavorite, objectType],
   );
 
+  // favoriteList — רק השירותים המסומנים כמועדפים
   const favoriteList = useMemo<SherutWithFavorite[]>(
     () => withFavorite.filter(s => s.isFavorite),
     [withFavorite],

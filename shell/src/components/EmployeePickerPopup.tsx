@@ -5,9 +5,15 @@ import iconClose from '../assets/icons/icon-close.svg';
 
 const SearchEmployeeMFE = lazy(() => import('mfe_search_employee/App'));
 
+/**
+ * פופאפ "אתר משתמש עבור השירות": מטמיע את ה-MFE של חיפוש העובד,
+ * שומר את האדם שנבחר, ובלחיצה על "מעבר לשירות" מחזיר אותו דרך onSelected.
+ */
 const EmployeePickerPopup: React.FC<EmployeePickerPopupProps> = ({ open, objectType, onSelected, onClose }) => {
+  // האדם שנבחר בחיפוש (עוד לא אושר)
   const [picked, setPicked] = useState<{ idnt: string; personType: PersonType } | null>(null);
 
+  // useEffect: כשהפופאפ פתוח — Escape סוגר אותו. cleanup מסיר את המאזין.
   useEffect(() => {
     if (!open) return;
     const handleKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
@@ -22,6 +28,7 @@ const EmployeePickerPopup: React.FC<EmployeePickerPopupProps> = ({ open, objectT
 
   if (!open) return null;
 
+  /** אישור הבחירה — מעביר את האדם שנבחר להורה (רק אם נבחר) */
   const submit = () => {
     if (picked)
        onSelected(picked.idnt, picked.personType);

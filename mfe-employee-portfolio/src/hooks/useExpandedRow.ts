@@ -9,6 +9,7 @@ let lastExpanded = false;
 export function useExpandedRow() {
   const [expanded, setExpanded] = useState(lastExpanded);
 
+  /** הופך את מצב השורה המורחבת, ושומר את הערך החדש גם במשתנה ברמת המודול */
   const toggleExpanded = useCallback(() => {
     setExpanded(e => {
       lastExpanded = !e;

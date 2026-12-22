@@ -31,6 +31,7 @@ const demoUrl = (obj: DigitalObject) =>
 const TYPE_FILTERS: Array<ObjectType | 'הכל'> = ['הכל', 'ציוד', 'רישיון תוכנה', 'הרשאת מערכת'];
 const STATUSES: ObjectStatus[] = ['פעיל', 'בבדיקה', 'מנוטרל'];
 // assignedDate בפורמט MM/YYYY
+/** מחלץ את השנה מתאריך ההקצאה (פורמט MM/YYYY) */
 const yearOf = (o: DigitalObject) => o.assignedDate.split('/')[1];
 const YEARS = Array.from(new Set(MOCK_OBJECTS.map(yearOf))).sort().reverse();
 
@@ -118,6 +119,7 @@ const FilterBar: React.FC<FilterBarProps> = ({ typeFilter, setTypeFilter, status
   </aside>
 );
 
+/** שורת אובייקט: שם, סוג ותאריך, פרטים, תגית סטטוס, וכפתורי "עריכה" (אם יש) ו"התמקד" */
 const ObjectRow: React.FC<{ obj: DigitalObject; onFocus?: () => void; onEdit?: () => void }> = ({ obj, onFocus, onEdit }) => {
   const s = STATUS_STYLE[obj.status];
   return (
@@ -165,6 +167,10 @@ const ObjectRow: React.FC<{ obj: DigitalObject; onFocus?: () => void; onEdit?: (
   );
 };
 
+/**
+ * מצב מלא של האובייקטים הדיגיטליים: חיפוש + סרגל סינון מורחב (סוג / סטטוס / שנה) + כל הרשימה.
+ * אם ה-Preview ביקש (previewState.filtersOpen) — סרגל הסינון נפתח מיד.
+ */
 const Full: React.FC<Props> = ({ openService, backToPreview, onFocusItem, previewState, search: hostSearch, onSearchChange }) => {
   const employee = useEmployee();
 
@@ -178,6 +184,7 @@ const Full: React.FC<Props> = ({ openService, backToPreview, onFocusItem, previe
 
   if (!employee) return null;
 
+  // אובייקט מוצג רק אם הוא עומד בכל הסינונים: חיפוש, סוג, סטטוס (אחד מהנבחרים) ושנה
   const filtered = MOCK_OBJECTS.filter(o => {
     const matchSearch = !search || o.name.includes(search) || o.details.includes(search) || o.type.includes(search);
     const matchType = typeFilter === 'הכל' || o.type === typeFilter;

@@ -66,6 +66,10 @@ interface CategoryBarProps {
   onSelect: (id: string) => void;
 }
 
+/**
+ * שורת הקטגוריות בשלוש תצוגות: דסקטופ (שורה מתקפלת + "עוד קטגוריות"),
+ * טאבלט (גלילה אופקית עם חיצים), מובייל (כפתור שפותח פאנל). בחירה מועברת ב-onSelect.
+ */
 const CategoryBar: React.FC<CategoryBarProps> = ({
   categories,
   favorites,
@@ -78,6 +82,8 @@ const CategoryBar: React.FC<CategoryBarProps> = ({
   const [pillsExpanded, setPillsExpanded] = useState(false);
   const [pillsOverflow, setPillsOverflow] = useState(false);
 
+  // useEffect: בודק אם ה-pills גולשים ליותר משורה (ואז מוצג כפתור "עוד קטגוריות").
+  // בודק שוב בכל שינוי גודל ובכל שינוי במספר הקטגוריות.
   useEffect(() => {
     const el = pillsRef.current;
     if (!el) return;
@@ -94,6 +100,8 @@ const CategoryBar: React.FC<CategoryBarProps> = ({
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
 
+  // useEffect: מחשב אם אפשר לגלול ימינה/שמאלה (כדי להציג את החיצים). ב-RTL scrollLeft
+  // הוא 0 בהתחלה ושלילי כשגוללים שמאלה. בודק שוב בכל גלילה ושינוי גודל.
   useEffect(() => {
     const el = tabletPillsRef.current;
     if (!el) return;
@@ -112,6 +120,7 @@ const CategoryBar: React.FC<CategoryBarProps> = ({
     };
   }, [categories.length]);
 
+  /** גולל את שורת ה-pills ב-80% מהרוחב הנראה, לכיוון ההתחלה (ימין) או הסוף (שמאל) */
   const scrollTabletPills = (direction: 'start' | 'end') => {
     const el = tabletPillsRef.current;
     if (!el) return;

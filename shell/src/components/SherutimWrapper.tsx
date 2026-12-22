@@ -2,6 +2,10 @@ import React, { useEffect, useState } from 'react';
 import { Outlet, useParams, useNavigate, useLocation } from 'react-router-dom';
 import { getSherutMfeConfig, type SherutMfeConfig } from '../services/sherutimService';
 
+/**
+ * עוטף שירות שנפתח מחוץ לתיק (/sherutim/:idntSheryut): משיג את הגדרות ה-MFE של השירות,
+ * מציג טעינה / שגיאה, וכשמוכן מעביר את ההגדרות לילד דרך Outlet context.
+ */
 const SherutimWrapper: React.FC = () => {
   const { idntSheryut = '' } = useParams<{ idntSheryut: string }>();
   const navigate = useNavigate();
@@ -9,6 +13,8 @@ const SherutimWrapper: React.FC = () => {
   const [mfeConfig, setMfeConfig] = useState<SherutMfeConfig | null>(null);
   const [error, setError] = useState(false);
 
+  // useEffect: בכל שינוי מזהה שירות — אם ההגדרות כבר הגיעו ב-state של הניווט, משתמש בהן;
+  // אחרת מאפס ומביא אותן מה-API (כישלון → מצב שגיאה)
   useEffect(() => {
     const cached = (location.state as any)?.mfeConfig as SherutMfeConfig | undefined;
     if (cached) { setMfeConfig(cached); return; }

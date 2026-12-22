@@ -11,10 +11,14 @@ export function useFitChildren(
   onHiddenChange: (keys: string[]) => void,
   deps: unknown[],
 ) {
+  // useLayoutEffect (רץ לפני שהדפדפן מצייר — בלי הבהוב): מודד אילו ילדים נכנסים לרוחב,
+  // ומודד שוב בכל שינוי גודל של המכל (ResizeObserver) או שינוי ב-deps. cleanup מנתק את ה-observer.
   useLayoutEffect(() => {
     const box = ref.current;
     if (!box) return;
 
+    // measure: מציג את כל הילדים, בודק לפי הסדר מי חורג מגבולות המכל,
+    // מסתיר את החורג הראשון ואת כל מי שאחריו, ומדווח על המפתחות שהוסתרו
     const measure = () => {
       const items = Array.from(box.children) as HTMLElement[];
       items.forEach(el => { el.hidden = false; });

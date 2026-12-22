@@ -3,6 +3,7 @@ import './index.css';
 import { loadFonts } from './loadFonts';
 import ReactDOM from 'react-dom/client';
 
+// טוען את הפונטים לפני ייבוא האפליקציה, כדי שיתחילו לרדת כמה שיותר מוקדם
 loadFonts();
 import App from './App';
 

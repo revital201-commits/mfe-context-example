@@ -84,6 +84,7 @@ interface Props {
 const SectionCard: React.FC<Props> = ({
   title, linkLabel, count, countLabel, actions, onShowAll, backToPreview, children,
 }) => {
+  // אם הועבר backToPreview — הכרטיס במצב מלא (כפתור "חזרה"); אחרת במצב preview ("הצג הכל")
   const isFull = !!backToPreview;
   return (
   <section className="flex w-full flex-col items-end gap-4 rounded-lg border border-[#E2E8F0] bg-white p-4">

@@ -105,9 +105,15 @@ const STATUS_STYLE = {
   'הושלם': { bg: '#e6f4ea', color: '#2d7a3a' },
 };
 
+/**
+ * שירות לדוגמה: מציג פרטי שירות (לפי idntSheryut), את שלבי האישור, והשדות שלו.
+ * בנוסף מדגים קריאת רשת דרך ה-http של ה-MFE.
+ */
 const App: React.FC<Props> = ({ idntSheryut = '', employeeId = '' }) => {
   const [fetchedTitle, setFetchedTitle] = useState<string | null>(null);
 
+  // useEffect: בכל שינוי שירות — מאפס ומביא כותרת מ-API ציבורי (הדגמה).
+  // cancelled — אם השירות התחלף לפני שהתשובה הגיעה, מתעלמים ממנה.
   useEffect(() => {
     setFetchedTitle(null);
     let cancelled = false;
@@ -131,6 +137,7 @@ const App: React.FC<Props> = ({ idntSheryut = '', employeeId = '' }) => {
 
   const statusStyle = STATUS_STYLE[data.status];
 
+  /** מצב שלב i: הושלם (לפני השלב הנוכחי, או שכל השלבים הושלמו) / נוכחי / ממתין */
   const getStepState = (i: number): 'done' | 'current' | 'pending' => {
     if (data.currentStepIndex >= STEPS.length) return 'done';
     if (i < data.currentStepIndex) return 'done';

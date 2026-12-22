@@ -9,6 +9,7 @@ const ChevronDown = () => (
 );
 
 // ── Dropdown בחירת יחידה ─────────────────────────────────────────
+/** dropdown שמציג את היחידה הנבחרת; לחיצה פותחת רשימה, ובחירה מעדכנת את הסטור וסוגרת */
 const UnitDropdown: React.FC = () => {
   const { availableUnits, selectedUnit, setSelectedUnit } = useAppContext();
   const [open, setOpen] = useState(false);
@@ -65,8 +66,13 @@ interface Props {
   onClose: () => void;
 }
 
+/**
+ * פופאפ המשתמש (נפתח מהחץ בהדר): פרטי המשתמש, בחירת יחידה, ובחלק התחתון —
+ * בחירת מחוז (כפתורים, אחד פעיל), בחירת יחידה ובחירת אגף.
+ */
 export const UserPopup: React.FC<Props> = ({ onClose }) => {
   const user = useUser();
+  // המחוז הנבחר (state מקומי בלבד — עוד לא מחובר לסטור)
   const [activeDistrict, setActiveDistrict] = useState(DISTRICTS[0]);
 
   return (

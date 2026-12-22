@@ -2,6 +2,10 @@ import React, { useEffect } from 'react';
 import type { ConfirmDialogProps } from '../hooks/useConfirmDialog';
 import iconClose from '../assets/icons/icon-close.svg';
 
+/**
+ * דיאלוג אישור מודאלי (כן/לא). מקבל את ה-props מ-useConfirmDialog.
+ * לחיצה על הרקע / X / Esc = ביטול.
+ */
 const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   open,
   title,
@@ -11,6 +15,8 @@ const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   onConfirm,
   onCancel,
 }) => {
+  // useEffect: כשהדיאלוג פתוח — מאזין למקש Escape וקורא ל-onCancel.
+  // cleanup מסיר את המאזין כשהדיאלוג נסגר / הרכיב יורד.
   useEffect(() => {
     if (!open) return;
     const handleKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onCancel(); };

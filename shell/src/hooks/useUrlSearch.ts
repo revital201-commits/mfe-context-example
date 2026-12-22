@@ -15,6 +15,7 @@ export function useUrlSearch(key: string = DO_SEARCH_PARAM) {
   const location = useLocation();
   const value = searchParams.get(key) ?? '';
 
+  /** מעדכן את ערך החיפוש ב-URL (ערך ריק → מוחק את הפרמטר) בלי להוסיף רשומת היסטוריה */
   const onChange = useCallback((next: string) => {
     setSearchParams((prev) => {
       const p = new URLSearchParams(prev);
@@ -34,8 +35,11 @@ export function useUrlSearch(key: string = DO_SEARCH_PARAM) {
 export function useClearUrlSearchOnChange(personId: string, key: string = DO_SEARCH_PARAM) {
   const [searchParams, setSearchParams] = useSearchParams();
   const location = useLocation();
+  // האדם הקודם — כדי לזהות החלפה אמיתית ולא לרוץ ב-mount הראשון
   const prev = useRef(personId);
 
+  // useEffect: רץ כש-personId משתנה. אם זה אותו אדם — יוצא.
+  // אחרת מעדכן את האדם הקודם, ואם יש חיפוש ב-URL — מוחק אותו (replace, עם שמירת ה-state).
   useEffect(() => {
     if (prev.current === personId) return;
     prev.current = personId;

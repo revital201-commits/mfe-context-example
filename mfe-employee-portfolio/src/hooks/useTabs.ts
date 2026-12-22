@@ -3,6 +3,11 @@ import type { TabConfig, TabData } from '../types';
 import { useSelectedUnit } from 'shell/store';
 import { SYNTHETIC_MORE_DATA_TAB_ID, buildMoreDataTab, fetchTabsConfig, fetchTabData, type PersonType } from '../tabsConfig';
 
+/**
+ * קובע איזה טאב פעיל, לפי סדר עדיפויות:
+ * 1. טאב "מידע נוסף" אם קיים. 2. ביחידה 4 — תמיד הטאב הראשון.
+ * 3. הטאב שהתבקש (selectedActiveTab) אם קיים. 4. הטאב עם ה-order הנמוך ביותר.
+ */
 function resolveActiveTab(
   tabs: TabConfig[],
   selectedActiveTab?: number,
@@ -35,6 +40,10 @@ function isTabDataEmpty(d: TabData): boolean {
   );
 }
 
+/**
+ * ניהול הטאבים של תיק העובד: טעינת הטאבים הבסיסיים ונתוניהם, טאב "מידע נוסף",
+ * חישוב הטאב הפעיל, ואיזה טאב פתוח כרגע.
+ */
 export function useTabs(selectedActiveTab?: number) {
   // The logged-in user's selected work unit drives the active-tab rule above.
   const selectedUnit = useSelectedUnit();
@@ -58,6 +67,8 @@ export function useTabs(selectedActiveTab?: number) {
   // from an effect keyed on the person type + id). The tab menu is per person type;
   // the data is per person. Returns a cleanup that cancels the in-flight load, so it
   // can be returned straight from a useEffect.
+  // שלבים: מאפס state → מביא את הגדרות הטאבים → ממיין לפי order → מביא במקביל את הנתונים
+  // של כל טאב → משאיר רק טאבים שהנתונים שלהם הגיעו ואינם ריקים.
   const loadBaseTabs = useCallback((personType: PersonType, employeeId: string) => {
     let cancelled = false;
     setTabsLoading(true);
@@ -105,6 +116,7 @@ export function useTabs(selectedActiveTab?: number) {
 
   // Loads (or clears) the injected "more data" tab. Drive it from an effect keyed on
   // the employee + extendedTabDataUrl — it never touches the base tabs.
+  // אין עובד או אין כתובת — מנקה. אחרת בונה את הטאב, מביא נתונים, ומציג רק אם הם לא ריקים.
   const loadMoreDataTab = useCallback((
     employeeId?: string,
     extendedTabDataUrl?: string | null,
@@ -146,6 +158,7 @@ export function useTabs(selectedActiveTab?: number) {
     return [...baseTabs, moreDataTab].sort((a, b) => a.order - b.order);
   }, [baseTabs, moreDataTab]);
 
+  // נתוני כל הטאבים לפי id — הבסיסיים + נתוני "מידע נוסף" (אם יש)
   const tabDataById = useMemo(() => {
     if (!moreDataTab || !moreData) return baseDataById;
     return { ...baseDataById, [moreDataTab.id]: moreData };
@@ -160,6 +173,7 @@ export function useTabs(selectedActiveTab?: number) {
 
   // The active tab's card is the one open by default. Re-syncs whenever the active
   // tab changes — new data loaded, a late "more data" tab, or a new selectedActiveTab.
+  // useEffect: בכל שינוי של הטאב הפעיל — פותח אותו (openTabId = id של הטאב הפעיל)
   useEffect(() => {
     setOpenTabId(activeTab?.id ?? null);
   }, [activeTab]);

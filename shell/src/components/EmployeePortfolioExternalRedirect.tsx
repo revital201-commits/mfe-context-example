@@ -18,6 +18,8 @@ const EmployeePortfolioExternalRedirect: React.FC = () => {
 
   const fullPath = location.pathname + location.search + location.hash;
 
+  // useEffect: בכל שינוי URL — פותח את אותו נתיב בדומיין החיצוני בטאב חדש
+  // (אחרי המרה לפורמט הישן), ומחזיר את הטאב הנוכחי לדף הבית
   useEffect(() => {
     // dedupe: אותו URL (כולל StrictMode double-invoke) לא פותח לשונית פעמיים
     if (lastOpened.current === fullPath) return;

@@ -19,6 +19,10 @@ const fonts: [string, FontFaceDescriptors][] = [
   [`${BASE}/Rubik-BlackItalic.ttf`,     { weight: '900', style: 'italic' }],
 ];
 
+/**
+ * טוען את כל משקלי הפונט Rubik מתוך __FONT_BASE_URL__ (מוגדר ב-vite.config):
+ * יוצר FontFace לכל קובץ, טוען אותו, ומוסיף אותו ל-document.fonts כדי שיהיה זמין ב-CSS.
+ */
 export function loadFonts() {
   fonts.forEach(([src, descriptors]) => {
     const face = new FontFace('Rubik', `url(${src}) format('truetype')`, descriptors);

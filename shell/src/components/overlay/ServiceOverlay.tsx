@@ -33,6 +33,7 @@ export interface ServiceOverlayProps {
   onClose: () => void;
 }
 
+/** תופס שגיאות ריצה בתוך ה-MFE של השירות ומציג הודעת שגיאה בתוך החלון במקום להפיל את כל הדף */
 class OverlayErrorBoundary extends React.Component<{ children: React.ReactNode }, { error: Error | null }> {
   state = { error: null as Error | null };
   static getDerivedStateFromError(error: Error) { return { error }; }
@@ -99,6 +100,9 @@ const ServiceOverlay: React.FC<ServiceOverlayProps> = ({ title, initialSize, Com
     return () => { document.body.style.overflow = prev; };
   }, [coversPage]);
 
+  // useEffect: כש-nudgeCount עולה (ניסיון לפתוח אוברליי שני) — מציג הבהוב + הודעה
+  // ל-NOTICE_MS ואז מסתיר. אם הערך לא השתנה מאז הפתיחה — לא עושה כלום.
+  // cleanup מבטל את הטיימר (למשל אם הגיע ניסיון נוסף לפני שההודעה נעלמה).
   useEffect(() => {
     if (nudgeCount === nudgeAtOpen.current) return;
     setNotice(true);

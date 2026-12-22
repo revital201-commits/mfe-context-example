@@ -12,6 +12,7 @@ const SECTION_SHOW_ALL: Record<string, (navigate: ReturnType<typeof useNavigate>
   'digital-objects': (navigate, search, previewState) => navigate(`/employee-portfolio/digital-objects${search}`, { state: { previewState } }),
 };
 
+// מעבר לפריט ספציפי במקטע (למשל אובייקט דיגיטלי שנפתח ב-iframe) — ה-iframeUrl עובר ב-state
 const SECTION_FOCUS_ITEM: Record<string, (navigate: ReturnType<typeof useNavigate>, search: string, itemId: string, iframeUrl?: string) => void> = {
   'digital-objects': (navigate, search, itemId, iframeUrl) =>
     navigate(`/employee-portfolio/digital-objects/${itemId}${search}`, { state: { iframeUrl } }),
@@ -48,6 +49,7 @@ const InsightsCard: React.FC = () => (
   </section>
 );
 
+/** מחפש מקטע ב-SECTIONS לפי id */
 const sectionById = (id: string): Section | undefined => SECTIONS.find((s) => s.id === id);
 
 /** מרנדר מקטע (Preview של MFE) לפי id, עם הניווטים של תיק העובד */

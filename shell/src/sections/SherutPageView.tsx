@@ -13,6 +13,7 @@ interface Props {
   onBack: () => void;
 }
 
+/** תופס שגיאות ריצה ב-MFE של השירות ומציג הודעה + כפתור "חזרה" */
 class MFEErrorBoundary extends React.Component<
   { children: React.ReactNode; onBack: () => void },
   { error: Error | null }
@@ -40,6 +41,7 @@ class MFEErrorBoundary extends React.Component<
   }
 }
 
+/** שורת סטטוס בתהליך הטעינה: ✓ הושלם / ⏳ פעיל / ○ ממתין */
 const Dot: React.FC<{ state: 'active' | 'done' | 'pending'; label: string }> = ({ state, label }) => (
   <div style={{ display: 'flex', alignItems: 'center', gap: '10px', direction: 'rtl' }}>
     <span style={{

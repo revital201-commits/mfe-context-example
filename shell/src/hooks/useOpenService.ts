@@ -6,12 +6,17 @@ import type { SelectedPerson } from './useEmployeePickerPopup';
 import { useSelectedPersonStore } from '../store/personStore';
 import { useOverlayStore } from '../store/overlayStore';
 
+/**
+ * hook לפתיחת שירות מתוך רשימת השירותים.
+ * @param waitForEmployee פונקציה שפותחת בורר אדם ומחכה לבחירה (כשאין אדם נבחר)
+ */
 export const useOpenService = (
   waitForEmployee: (objectType?: PersonType[] | null) => Promise<SelectedPerson | null>,
 ) => {
   const navigate = useNavigate();
 
   // שירות אוברליי מנווט כמו כל שירות — SherutDynamicView מחליט אם להציג אותו כדף מלא או באוברליי
+  /** מחשב את היעד (resolveRoute) ומבצע: טאב חדש (blank) או ניווט פנימי עם state */
   const navToServcie = useCallback(async (flat: DigitalService) => {
     const { url, state, openType, setup } = await resolveRoute(flat);
 
@@ -25,6 +30,14 @@ export const useOpenService = (
     }
   }, [navigate]);
 
+  /**
+   * פותח שירות:
+   * 1. משטח את נתוני השירות.
+   * 2. אם זה אוברליי וכבר יש אוברליי פתוח — מהבהב בחלון הקיים ועוצר.
+   * 3. אם אין אדם נבחר — פותח בורר; אחרי בחירה מוסיף את מזהה האדם לפרמטרים
+   *    (למשל idntEmployee=123) ומנווט.
+   * 4. אחרת — מנווט מיד.
+   */
   const openService = useCallback(async (meta: Service) => {
     const flat = flattenMeta(meta) as DigitalService & Record<string, any>;
 

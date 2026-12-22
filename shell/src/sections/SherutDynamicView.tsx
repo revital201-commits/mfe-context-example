@@ -16,6 +16,8 @@ function useSherutConfig(id: string): SherutMfeConfig | null {
   const fromState = (location.state as { mfeConfig?: SherutMfeConfig } | null)?.mfeConfig ?? null;
   const [fetched, setFetched] = useState<SherutMfeConfig | null>(null);
 
+  // useEffect: אם ההגדרות לא הגיעו ב-state — מאפס ומביא אותן מה-API לפי id.
+  // cancelled — מונע עדכון state מתשובה ישנה (id השתנה / הרכיב ירד).
   useEffect(() => {
     if (fromState || !id) return;
     let cancelled = false;
@@ -39,6 +41,11 @@ interface Props {
   openService?: OpenService;
 }
 
+/**
+ * מציג שירות דינמי: משיג את הגדרות השירות, טוען את ה-MFE שלו בזמן ריצה (loadRemoteModule),
+ * ומחליט אם להציג אותו באוברליי (בתוך תיק, כשהוגדר overlay) או כדף מלא.
+ * אם ה-route לא מתאים לסוג התצוגה — מפנה ל-route הנכון.
+ */
 export const SherutDynamicView: React.FC<Props> = ({ portfolio, overlayRoute = false }) => {
   const { idntSheryut, '*': rest } = useParams<{ idntSheryut?: string; '*': string }>();
   const id = idntSheryut ?? '';
@@ -63,6 +70,10 @@ export const SherutDynamicView: React.FC<Props> = ({ portfolio, overlayRoute = f
   const [DynamicComponent, setDynamicComponent] = useState<React.ComponentType<any> | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  /**
+   * טוען את רכיב ה-MFE של השירות לפי ההגדרות: phase='module' בזמן טעינה, 'done' בהצלחה,
+   * 'error' בכישלון. signal.cancelled — אם הטעינה כבר לא רלוונטית, לא מעדכנים state.
+   */
   const loadSherut = useCallback(async (signal: { cancelled: boolean }) => {
     if (!mfeConfig) return;
     try {
@@ -79,6 +90,8 @@ export const SherutDynamicView: React.FC<Props> = ({ portfolio, overlayRoute = f
     }
   }, [mfeConfig]);
 
+  // useEffect: בכל פעם ש-loadSherut משתנה (כלומר ההגדרות השתנו) — מתחיל טעינה של ה-MFE.
+  // cleanup מסמן את הטעינה הקודמת כמבוטלת.
   useEffect(() => {
     if (!id) return;
     const signal = { cancelled: false };

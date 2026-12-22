@@ -21,6 +21,7 @@ interface Props {
 const HomePage: React.FC<Props> = ({ openService }) => {
   const navigate = useNavigate();
 
+  /** נבחר אדם בחיפוש — ניווט לתיק העובד או לתיק הלקוח לפי הסוג */
   const onSelected = useCallback((id: string, personType: PersonType) => {
     if (personType === 'employee') navigate(`/employee-portfolio?employeeId=${id}`);
     if (personType === 'customer') navigate(`/customer-portfolio?customerId=${id}`);

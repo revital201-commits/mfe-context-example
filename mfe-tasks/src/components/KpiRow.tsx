@@ -39,6 +39,7 @@ const TileSpinner: React.FC = () => (
  * המבנה: שורת אייקונים בקצה השמאלי, ומתחתיה התווית מימין, קו מפריד, והמספר משמאל.
  */
 const KpiTile: React.FC<{ kpi: Kpi; isLoading?: boolean }> = ({ kpi, isLoading = false }) => {
+  // סוג האייקון קובע: האם להציג משולש התראה (וריאנט אדום) והאם להציג משפך
   const hasAlert = kpi.icon === 'alert' || kpi.icon === 'funnel-alert';
   const hasFunnel = kpi.icon === 'funnel' || kpi.icon === 'funnel-alert';
 

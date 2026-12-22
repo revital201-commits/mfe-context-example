@@ -73,23 +73,31 @@ interface Props {
   placeholder?: string;
 }
 
+/**
+ * חיפוש אדם (עובד / לקוח) לפי שם או מזהה, עם רשימת השלמה נפתחת.
+ * objectType מגביל אילו סוגים מופיעים; בחירה מדווחת להורה דרך onSelected.
+ */
 const App: React.FC<Props> = ({ onSelected, objectType, placeholder }) => {
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState<AnyPerson | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
+  // כל האנשים שמותר לחפש — לפי objectType (בלי objectType: כולם)
   const allPersons: AnyPerson[] = [
     ...(objectType == null || objectType.includes('employee') ? EMPLOYEES : []),
     ...(objectType == null || objectType.includes('customer') ? CUSTOMERS : []),
   ];
 
+  // התוצאות: אנשים שהמזהה או השם שלהם מכילים את הטקסט (טקסט ריק → אין תוצאות)
   const filtered = query.trim()
     ? allPersons.filter(
         (p) => p.id.includes(query.trim()) || p.name.includes(query.trim())
       )
     : [];
 
+  // useEffect עם [] — ב-mount נרשם ל-mousedown: לחיצה מחוץ לרכיב סוגרת את הרשימה.
+  // cleanup מסיר את המאזין.
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
@@ -100,12 +108,14 @@ const App: React.FC<Props> = ({ onSelected, objectType, placeholder }) => {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  /** הקלדה: מעדכן את הטקסט, מבטל בחירה קודמת ופותח את הרשימה */
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setQuery(e.target.value);
     setSelected(null);
     setOpen(true);
   };
 
+  /** בחירת אדם: שומר אותו, מציג את המזהה בשדה, סוגר את הרשימה ומדווח להורה */
   const handleSelect = (person: AnyPerson) => {
     setSelected(person);
     setQuery(person.id);

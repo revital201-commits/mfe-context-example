@@ -27,6 +27,10 @@ const MOCK_OVERLAY: Record<string, Pick<SherutMfeConfig, 'overlaySize' | 'title'
 
 // In production this would be a real API call:
 // fetch(`/api/sherutim/${idntSheryut}/mfe-config`)
+/**
+ * mock: מחזיר את הגדרות טעינת ה-MFE של שירות (איפה ה-remoteEntry, איזה scope ו-module).
+ * אם השירות מוגדר ב-MOCK_OVERLAY — מוסיף לו הגדרות אוברליי (גודל + כותרת).
+ */
 export async function getSherutMfeConfig(idntSheryut: string): Promise<SherutMfeConfig> {
   await new Promise(r => setTimeout(r, 300));
   const overlay = MOCK_OVERLAY[idntSheryut];
@@ -41,6 +45,7 @@ export async function getSherutMfeConfig(idntSheryut: string): Promise<SherutMfe
 }
 
 // In production: fetch(`/api/sherutim/${idntSheryut}/validate`)
+/** mock: בודק שמזהה השירות תקין (ספרות בלבד, לא ריק) */
 export async function validateSherutId(idntSheryut: string): Promise<boolean> {
   await new Promise(r => setTimeout(r, 200));
   return /^\d+$/.test(idntSheryut) && idntSheryut.length > 0;

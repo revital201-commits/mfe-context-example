@@ -12,6 +12,7 @@ export interface MenuItem {
 }
 
 // In production: fetch('/api/menu').then(r => r.json())
+/** mock של קריאת התפריט מהשרת — ממתין 200ms (סימולציית רשת) ומחזיר רשימה קבועה */
 export async function fetchMenuItems(): Promise<MenuItem[]> {
   await new Promise((r) => setTimeout(r, 200));
   return [

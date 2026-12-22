@@ -31,6 +31,13 @@ export function usePersonSwitch(currentType: PersonType, currentId: string) {
   const locationRef = useRef(location);
   locationRef.current = location;
 
+  /**
+   * מבצע החלפה לאדם idnt מסוג personType:
+   * - סוג לא נתמך או אותו אדם — לא עושה כלום.
+   * - אם שירות פתוח — מבקש אישור (ויוצא אם בוטל).
+   * - אותו סוג — מעדכן רק את הפרמטר ב-URL באותו נתיב ושומר את ה-state.
+   * - סוג אחר — מנווט לתיק של הסוג השני.
+   */
   const switchTo = useCallback(async (idnt: string, personType: PersonType) => {
     const target = PORTFOLIOS[personType];
     if (!target) return;

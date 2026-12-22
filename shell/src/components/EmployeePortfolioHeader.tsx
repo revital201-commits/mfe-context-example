@@ -23,6 +23,7 @@ const ArrowRightIcon: React.FC = () => (
   </svg>
 );
 
+/** שדה מזהה: תווית קטנה מעל ערך (למשל "מס׳ עובד" / 1001) */
 const IdField: React.FC<{ label: string; value: string }> = ({ label, value }) => (
   <div className="flex shrink-0 flex-col">
     <span className="text-xs leading-tight text-[#4A5568]">{label}</span>
@@ -30,6 +31,7 @@ const IdField: React.FC<{ label: string; value: string }> = ({ label, value }) =
   </div>
 );
 
+/** פס skeleton מהבהב (placeholder בזמן טעינה) */
 const Bar: React.FC<{ className: string }> = ({ className }) => (
   <span aria-hidden className={`block animate-pulse rounded bg-[#E2E8F0] ${className}`} />
 );

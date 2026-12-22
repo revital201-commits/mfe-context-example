@@ -14,6 +14,7 @@ interface Props {
 const TabStrip: React.FC<Props> = ({ tabs, openTabId, onSelect }) => {
   const ref = useRef<HTMLDivElement>(null);
   const [hiddenIds, setHiddenIds] = useState<string[]>([]);
+  // מעדכן את רשימת הטאבים המוסתרים רק אם היא באמת השתנתה (מונע לולאת רינדור)
   const onHiddenChange = useCallback((ids: string[]) => {
     setHiddenIds(curr => (curr.join(',') === ids.join(',') ? curr : ids));
   }, []);
@@ -25,6 +26,7 @@ const TabStrip: React.FC<Props> = ({ tabs, openTabId, onSelect }) => {
   const hiddenTabs = tabs.filter(t => hiddenIds.includes(String(t.id)));
   const activeIsHidden = hiddenTabs.some(t => t.id === openTabId);
 
+  /** מחלקות CSS לכפתור טאב — פעיל: קו תחתון כחול וטקסט מודגש */
   const tabClass = (active: boolean) =>
     `flex h-full shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap border-0 border-b-[3px] border-solid bg-transparent px-2.5 py-2 font-[inherit] text-sm ${
       active ? 'border-b-[#006AFF] font-semibold text-[#006AFF]' : 'border-b-transparent font-medium text-[#4A5568] hover:text-[#00033D]'

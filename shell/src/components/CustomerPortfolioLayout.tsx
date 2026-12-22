@@ -7,6 +7,7 @@ import { usePersonSwitch, SWITCHABLE } from '../hooks/usePersonSwitch';
 import PersonSwitchButton from './PersonSwitchButton';
 import ConfirmDialog from './ConfirmDialog';
 
+/** נתוני דמה של לקוחות לפי מזהה (במקום קריאת API) */
 const CUSTOMERS: Record<string, Omit<CustomerProfile, 'type'>> = {
   'C001': { id: 'C001', firstName: 'משה',   lastName: 'ישראלי',  email: 'moshe@mail.co.il',  phone: '050-1111111', address: 'רחוב הרצל 10', city: 'תל אביב',  memberSince: '2019' },
   'C002': { id: 'C002', firstName: 'רחל',   lastName: 'כהן',     email: 'rachel@mail.co.il', phone: '052-2222222', address: 'שדרות הנשיא 5', city: 'חיפה',    memberSince: '2021' },
@@ -15,6 +16,7 @@ const CUSTOMERS: Record<string, Omit<CustomerProfile, 'type'>> = {
   'C005': { id: 'C005', firstName: 'יעקב',  lastName: 'פרידמן',  email: 'yaakov@mail.co.il', phone: '052-5555555', address: 'רחוב ביאליק 8', city: 'רמת גן',  memberSince: '2018' },
 };
 
+/** כרטיס פרטי הלקוח (עמודה ימנית) — קורא את הלקוח הנבחר מהסטור; אם אין לקוח לא מציג כלום */
 const CustomerCard: React.FC = () => {
   const customer = useCurrentCustomer();
 
@@ -74,6 +76,10 @@ const CustomerCard: React.FC = () => {
   );
 };
 
+/**
+ * ה-Layout של תיק לקוח: קורא את customerId מה-URL, טוען את הלקוח לסטור,
+ * ומציג כרטיס לקוח + כפתור החלפה בצד, ואת ה-route הפנימי (Outlet) בתוכן.
+ */
 const CustomerPortfolioLayout: React.FC = () => {
   const [searchParams] = useSearchParams();
   const customerId = Helper.getParam('customerId', searchParams) ?? '';
@@ -84,6 +90,8 @@ const CustomerPortfolioLayout: React.FC = () => {
   useClearUrlSearchOnChange(customerId);
   const { switchTo, confirmDialogProps } = usePersonSwitch('customer', customerId);
 
+  // useEffect: בכל שינוי customerId — טוען את הלקוח (mock עם השהיה של 400ms):
+  // מסמן טעינה, ואז אם הלקוח קיים — שומר אותו בסטור; אחרת מסמן "לא נמצא".
   useEffect(() => {
     if (!customerId) return;
     const { setSelectedPerson, setIsLoadingPerson } = useSelectedPersonStore.getState();
@@ -107,6 +115,7 @@ const CustomerPortfolioLayout: React.FC = () => {
   }, [customerId]);
 
   // Clear store only when the layout fully unmounts, not on sub-route changes
+  // useEffect עם [] — לא עושה כלום ב-mount; ה-cleanup רץ רק ביציאה מהתיק ומנקה את האדם מהסטור
   useEffect(() => {
     return () => {
       useSelectedPersonStore.getState().clearSelectedPerson();

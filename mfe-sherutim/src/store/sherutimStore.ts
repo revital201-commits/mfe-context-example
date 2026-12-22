@@ -30,6 +30,10 @@ export const useSherutimStore = create<SherutimStore>((set, get) => ({
   unitId: null,
   items: [],
 
+  /**
+   * טוען את השירותים + המועדפים עבור יחידה, לכל היותר פעם אחת לכל יחידה.
+   * מחבר את שתי התשובות: לכל שירות מוסיף isFavorite לפי רשימת המועדפים.
+   */
   fetchOnce: (currentYechida) => {
     const unitId = currentYechida.id;
     const s = get();

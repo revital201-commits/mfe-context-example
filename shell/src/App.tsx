@@ -24,9 +24,16 @@ import { mfe } from './components/MfeSlot';
 
 const SherutimFullMFE = lazy(() => import('mfe_sherutim/Full'));
 
+/**
+ * Error Boundary "שקט" סביב ה-Routes: תופס שגיאות שקורות בזמן מעבר בין routes
+ * (למשל MFE שעדיין נטען), כותב אזהרה לקונסול ומאפס את מצב השגיאה מיד —
+ * כך שהמסך לא מתחלף במסך שגיאה אלא ממשיך לרנדר את הילדים.
+ */
 class SilentErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean }> {
   state = { hasError: false };
+  /** React קורא לזה כשילד זורק שגיאה — מסמן שיש שגיאה */
   static getDerivedStateFromError() { return { hasError: true }; }
+  /** אחרי שנתפסה שגיאה — מדפיס אזהרה ומאפס את הדגל בטיק הבא */
   componentDidCatch(error: Error) {
     console.warn('[Route transition error suppressed]', error.message);
     setTimeout(() => this.setState({ hasError: false }), 0);
@@ -34,6 +41,7 @@ class SilentErrorBoundary extends Component<{ children: ReactNode }, { hasError:
   render() { return this.props.children; }
 }
 
+/** mock: טעינת session של המשתמש (משתמש + יחידות זמינות), עם השהיה של 600ms */
 async function fetchUserSession() {
   await new Promise((r) => setTimeout(r, 600));
   return {
@@ -60,12 +68,17 @@ const Padded: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <div className="p-6 pt-[calc(var(--header-height)_+_var(--breadcrumb-space)_+_16px)]">{children}</div>
 );
 
+/**
+ * האפליקציה שבתוך ה-Router: Header, Breadcrumbs, כל ה-Routes ופופאפ בחירת האדם.
+ * כאן נוצרת הפונקציה openService שמועברת לכל הרכיבים שפותחים שירותים.
+ */
 const RouterApp: React.FC = () => {
   const { waitForEmployee, pickerProps } = useEmployeePickerPopup();
   const { openService } = useOpenService(waitForEmployee);
   const navigate = useNavigate();
 
   // התפריט — פעם אחת; SideNav וה-Breadcrumbs קוראים אותו מ-menuStore
+  // useEffect עם [] — רץ פעם אחת ב-mount ומפעיל טעינה של התפריט לסטור
   useEffect(() => { useMenuStore.getState().load(); }, []);
   const menuItems = useMenuItems();
 
@@ -143,9 +156,15 @@ const RouterApp: React.FC = () => {
   );
 };
 
+/**
+ * רכיב השורש: טוען את ה-session של המשתמש, ועד שהוא נטען מציג מסך טעינה.
+ * אחרי הטעינה — עוטף את האפליקציה ב-BrowserRouter.
+ */
 const App: React.FC = () => {
   const { user, setUser, setSelectedUnit } = useAppContext();
 
+  // useEffect עם [] — רץ פעם אחת ב-mount: טוען את ה-session, שומר את המשתמש,
+  // את רשימת היחידות, ובוחר את היחידה הראשונה כברירת מחדל
   useEffect(() => {
     fetchUserSession().then(({ user, availableUnits }) => {
       setUser(user);

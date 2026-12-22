@@ -18,6 +18,7 @@ import { usePersonSwitch } from '../hooks/usePersonSwitch';
 const EmployeePortfolioMFE = lazy(() => import('mfe_employee_portfolio/App'));
 const SearchPersonMFE = lazy(() => import('mfe_search_employee/App'));
 
+/** נתוני דמה של עובדים לפי מזהה (במקום קריאת API) */
 const PROFILES: Record<string, Omit<EmployeeProfile, 'type'>> = {
   '1001': { id: '1001', employeeNumber: '1001', tz: '034567891', firstName: 'דנה',   lastName: 'לוי',     yearsInCompany: 5, unit: 'צוות חשבונאות',  department: 'כספים', role: 'מנהלת חשבונות',    email: 'dana.levi@org.co.il',    phone: '054-1234567', image: 'https://i.pravatar.cc/150?img=47', skills: ['Excel', 'SAP', 'דוחות כספיים', 'ביקורת פנימית'] },
   '1002': { id: '1002', employeeNumber: '1002', tz: '205847392', firstName: 'יוסי',  lastName: 'כהן',     yearsInCompany: 3, unit: 'צוות גיוס',      department: 'HR',    role: 'רכז גיוס',         email: 'yossi.cohen@org.co.il',  phone: '052-2345678', image: 'https://i.pravatar.cc/150?img=12', skills: ['LinkedIn Recruiter', 'ראיונות עבודה', 'הערכת מועמדים'] },
@@ -32,6 +33,11 @@ const PROFILES: Record<string, Omit<EmployeeProfile, 'type'>> = {
   '1010': { id: '1010', employeeNumber: '1010', tz: '204417735', firstName: 'תמר',   lastName: 'אדלר',    yearsInCompany: 10, unit: 'אגף לוגיסטיקה', department: 'רכש',   role: 'אחראית תחום רכש',  email: 'tamar.adler@org.co.il',  phone: '054-1122334', image: 'https://i.pravatar.cc/150?img=26', skills: ['מכרזים', 'התקשרויות', 'רכש בינלאומי'] },
 };
 
+/**
+ * ה-Layout של תיק עובד: קורא את employeeId מה-URL, טוען את העובד לסטור,
+ * טוען את הגדרות השירות הפתוח (אם יש), ומציג: SideNav, כרטיס התיק (MFE employee-portfolio)
+ * ואת ה-route הפנימי (Outlet) מתחתיו.
+ */
 const EmployeePortfolioLayout: React.FC = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -52,11 +58,15 @@ const EmployeePortfolioLayout: React.FC = () => {
   const isSectionFull = !!useMatch('/employee-portfolio/:section') || !!sherutOverlayMatch;
   const [mfeConfig, setMfeConfig] = useState<SherutMfeConfig | null>(null);
 
+  // useEffect: כשהשירות הפתוח משתנה — טוען את הגדרות ה-MFE שלו (משמשות את כרטיס התיק:
+  // טאב פעיל ונתוני הטאב המורחב). אין שירות פתוח — מאפס.
   useEffect(() => {
     if (!idntSheryut) { setMfeConfig(null); return; }
     getSherutMfeConfig(idntSheryut).then(setMfeConfig);
   }, [idntSheryut]);
 
+  // useEffect: בכל שינוי employeeId — טוען את העובד (mock עם השהיה של 400ms):
+  // מסמן טעינה, ואז אם העובד קיים — שומר אותו בסטור; אחרת מסמן "לא נמצא".
   useEffect(() => {
     if (!employeeId) return;
     const { setSelectedPerson, setIsLoadingPerson } = useSelectedPersonStore.getState();
@@ -80,6 +90,7 @@ const EmployeePortfolioLayout: React.FC = () => {
   }, [employeeId]);
 
   // Clear store only when the layout fully unmounts, not on sub-route changes
+  // useEffect עם [] — ה-cleanup רץ רק ביציאה מהתיק ומנקה את העובד מהסטור
   useEffect(() => {
     return () => {
       useSelectedPersonStore.getState().clearSelectedPerson();
@@ -87,6 +98,7 @@ const EmployeePortfolioLayout: React.FC = () => {
     };
   }, []);
 
+  /** סגירת התיק — חזרה לדף הבית */
   const closePortfolio = () => navigate('/');
 
   return (

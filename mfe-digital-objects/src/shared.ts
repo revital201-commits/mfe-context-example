@@ -55,6 +55,10 @@ export const EDIT_SERVICE = {
   module: './App',
 };
 
+/**
+ * בונה את אובייקט ה-Service שנשלח ל-openService כדי לפתוח את שירות העריכה (אוברליי)
+ * עבור אובייקט מסוים: הפרמטרים כוללים את מזהה העובד, מזהה האובייקט, כותרת והגדרות אוברליי.
+ */
 export function editServiceCall(obj: DigitalObject, employeeId: string) {
   const params: Record<string, string> = {
     type: 'sherut', id: employeeId, idntSheryut: EDIT_SERVICE.idntSheryut,
