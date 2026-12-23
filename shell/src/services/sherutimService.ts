@@ -25,9 +25,28 @@ const MOCK_OVERLAY: Record<string, Pick<SherutMfeConfig, 'overlaySize' | 'title'
   SHR009: { overlaySize: 'm', title: 'עריכת אובייקט דיגיטלי' },
 };
 
+// בקשה אחת לכל שירות — המעטפת (תיק / SherutimWrapper) וה-Breadcrumbs מקבלים את אותו Promise.
+// בקשה שנכשלה נמחקת, כך שניסיון חוזר שולף שוב
+const configCache = new Map<string, Promise<SherutMfeConfig>>();
+
+export function getSherutMfeConfig(idntSheryut: string): Promise<SherutMfeConfig> {
+  let p = configCache.get(idntSheryut);
+  if (!p) {
+    p = fetchSherutMfeConfig(idntSheryut);
+    configCache.set(idntSheryut, p);
+    p.catch(() => configCache.delete(idntSheryut));
+  }
+  return p;
+}
+
+/** הגדרות שאפשר לטעון מהן את ה-MFE של השירות */
+export function isValidSherutConfig(config: SherutMfeConfig | null | undefined): config is SherutMfeConfig {
+  return !!config?.remoteUrl && !!config.module;
+}
+
 // In production this would be a real API call:
 // fetch(`/api/sherutim/${idntSheryut}/mfe-config`)
-export async function getSherutMfeConfig(idntSheryut: string): Promise<SherutMfeConfig> {
+async function fetchSherutMfeConfig(idntSheryut: string): Promise<SherutMfeConfig> {
   await new Promise(r => setTimeout(r, 300));
   const overlay = MOCK_OVERLAY[idntSheryut];
   return {

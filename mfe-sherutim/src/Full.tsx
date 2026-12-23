@@ -313,6 +313,8 @@ const Full: React.FC<Props> = ({ openService, employeeId = '', objectType, navig
                     {
                       type: 'sherut', id: employeeId, idntSheryut: s.idntSheryut, title: s.title, scope: s.mfeScope, module: s.mfeModule,
                       ...(s.displaySettings && { displaySettings: s.displaySettings, overlaySize: s.overlaySize ?? 'm' }),
+                      ...(s.extendedTabDataUrl && { extendedTabDataUrl: s.extendedTabDataUrl }),
+                      ...(s.selectedActiveTab != null && { selectedActiveTab: String(s.selectedActiveTab) }),
                     },
                     s.mfeUrl
                   ))}

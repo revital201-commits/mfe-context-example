@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { createRoutesFromChildren, matchRoutes, useLocation } from 'react-router-dom';
+import { createRoutesFromChildren, matchRoutes, useLocation, type RouteObject } from 'react-router-dom';
 import { useSelectedPerson } from '../store/personStore';
 import { getSherutMfeConfig, type SherutMfeConfig } from '../services/sherutimService';
 import type { Crumb } from '../store/breadcrumbStore';
-import { sectionLabel, type CrumbHandle } from './crumbLabels';
+import type { CrumbHandle } from './crumbLabels';
 
 const HOME: Crumb = { label: 'דף הבית', to: '/' };
 
@@ -37,8 +37,16 @@ function useSherutTitle(id: string | null): string | null {
 }
 
 /**
- * פירורי ה-route: אותו JSX של ה-routes שמוצג ב-<Routes> → createRoutesFromChildren → matchRoutes.
- * כל route בשרשרת שיש לו handle.crumb הוא פירור. "דף הבית" תמיד ראשון — "/" הוא route אח, לא הורה.
+ * פירור לכל סגמנט ב-URL. רצים על הקידומות של הכתובת:
+ *   /employee-portfolio/sherutim/123 → /employee-portfolio, /employee-portfolio/sherutim, /employee-portfolio/sherutim/123
+ * ולכל קידומת שואלים "איזה דף מוצג בכתובת הזו?" (matchRoutes על אותו JSX של ה-routes שב-<Routes>).
+ * הפירור — ה-handle.crumb של ה-route הפנימי ביותר בשרשרת שיש לו handle; הקישור — הקידומת עצמה.
+ * כך ההיררכיה נקבעת לפי ה-URL ולא לפי הקינון של ה-routes.
+ *
+ * - route שכבר נתן פירור לא נותן שוב — splat (/*) של ניווט פנימי ב-MFE תופס כמה קידומות
+ * - קידומת שאינה דף צריכה route בלי handle שיתפוס אותה (ראה digital-objects/sherutim ב-App.tsx)
+ *
+ * "דף הבית" תמיד ראשון — "/" הוא route אח, לא הורה.
  */
 export function useRouteCrumbs(routeElements: ReactNode): Crumb[] {
   const { pathname, search } = useLocation();
@@ -48,25 +56,22 @@ export function useRouteCrumbs(routeElements: ReactNode): Crumb[] {
 
   return useMemo(() => {
     const crumbs: Crumb[] = [HOME];
-    const matches = matchRoutes(routes, pathname) ?? [];
-    matches.forEach((m, i) => {
-      const handle = m.route.handle as CrumbHandle | undefined;
-      if (!handle?.crumb) return;
+    const used = new Set<RouteObject>();
+    let prefix = '';
 
-      // route של מקטע + מזהה (למשל "sherutim/:idntSheryut/*") — פירור המקטע לפני הפירור של הפריט,
-      // גם כשה-route לא מקונן תחת המקטע. לא כשההורה עצמו כבר מקטע (שירות אוברליי תחת digital-objects)
-      const parentBase = i > 0 ? matches[i - 1].pathnameBase.replace(/\/$/, '') : '';
-      const [first, ...rest] = (m.route.path ?? '').split('/');
-      const label = sectionLabel(first);
-      if (label && rest.length && !sectionLabel(parentBase.split('/').pop())) {
-        crumbs.push({ label, to: `${parentBase}/${first}${search}` });
-      }
-      const own = typeof handle.crumb === 'string'
-        ? handle.crumb
-        : handle.crumb({ params: m.params, person, sherutTitle });
-      // pathnameBase — בלי החלק של ה-splat (/*). שומרים employeeId / customerId / q
-      if (own) crumbs.push({ label: own, to: m.pathnameBase + search });
-    });
+    for (const segment of pathname.split('/').filter(Boolean)) {
+      prefix += `/${segment}`;
+      const matches = matchRoutes(routes, prefix) ?? [];
+      // ה-route הפנימי ביותר עם פירור (ה-index של רשימה בלי handle — הפירור של ההורה שלו)
+      const m = [...matches].reverse().find((x) => (x.route.handle as CrumbHandle | undefined)?.crumb);
+      if (!m || used.has(m.route)) continue;
+      used.add(m.route);
+
+      const { crumb } = m.route.handle as CrumbHandle;
+      const label = typeof crumb === 'string' ? crumb : crumb({ params: m.params, person, sherutTitle });
+      // שומרים employeeId / customerId / q
+      if (label) crumbs.push({ label, to: prefix + search });
+    }
     return crumbs;
   }, [routes, pathname, search, person, sherutTitle]);
 }

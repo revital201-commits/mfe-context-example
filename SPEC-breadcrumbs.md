@@ -27,7 +27,7 @@ Figma: אין — עיצוב מינימלי בסגנון המערכת (Rubik 14p
 - `<Route>` מקבל `handle` כ-prop גם ב-declarative mode.
 - `createRoutesFromChildren(jsx)` הופך את ה-JSX של ה-routes למערך אובייקטים ומעתיק את `handle`
   (זו אותה פונקציה ש-`<Routes>` משתמש בה בפנים).
-- `matchRoutes(routes, pathname)` מחזיר את שרשרת ה-routes שתואמת לכתובת.
+- `matchRoutes(routes, prefix)` מחזיר את שרשרת ה-routes שתואמת לכל קידומת של הכתובת.
 
 > גרסה קודמת של ה-SPEC השתמשה בטבלה נפרדת (`CRUMBS` + `matchPath` לפי קידומות ה-URL). הוחלפה כי
 > מבנה ה-routes הוגדר פעמיים (App.tsx + הטבלה) והסדר בטבלה קבע את ההתאמה.
@@ -53,7 +53,9 @@ const appRoutes = useMemo(() => (
   <>
     <Route path="/employee-portfolio" element={...} handle={crumb(personCrumb('תיק עובד'))}>
       <Route path="digital-objects" element={...} handle={crumb('אובייקטים דיגיטליים')}>
-        <Route path="sherutim/:idntSheryut/*" element={...} handle={crumb(sherutCrumb)} />
+        <Route path="sherutim">
+          <Route path=":idntSheryut/*" element={...} handle={crumb(sherutCrumb)} />
+        </Route>
       </Route>
       <Route path=":section" handle={crumb(sectionCrumb)}>
         <Route index element={<LegacySectionRedirect ... />} />
@@ -78,24 +80,25 @@ const appRoutes = useMemo(() => (
 
 ### חישוב השרשרת — `useRouteCrumbs(appRoutes)`
 
-1. `createRoutesFromChildren(appRoutes)` → `matchRoutes(routes, pathname)`.
-2. כל match שיש לו `handle.crumb` → פירור. `"דף הבית"` תמיד ראשון (`/` הוא route אח, לא הורה).
-3. `to` = `match.pathnameBase` (בלי החלק של ה-splat `/*`) **+ `location.search`** — שומרים `employeeId` / `customerId` / `q`.
-4. **אין תלות בסדר** — React Router מדרג בעצמו (`digital-objects` גובר על `:section`).
+**פירור לכל סגמנט ב-URL.** ההיררכיה נקבעת לפי הכתובת, לא לפי הקינון של ה-routes.
 
-### ההיררכיה = הקינון של ה-routes
+1. `createRoutesFromChildren(appRoutes)` → מערך routes.
+2. רצים על הקידומות של הכתובת. לכל קידומת — `matchRoutes(routes, prefix)`: "איזה דף מוצג בכתובת הזו?"
+3. הפירור — `handle.crumb` של ה-route **הפנימי ביותר** בשרשרת שיש לו handle (index בלי handle → הפירור של ההורה).
+4. `to` = הקידומת **+ `location.search`** — שומרים `employeeId` / `customerId` / `q`.
+5. route שכבר נתן פירור לא נותן שוב — splat (`/*`) של ניווט פנימי ב-MFE תופס כמה קידומות.
+6. `"דף הבית"` תמיד ראשון (`/` הוא route אח, לא הורה).
 
-כדי שרשימה תופיע כפירור לפני הפריט, הפריט צריך להיות **ילד** שלה. לכן שני שינויי מבנה (בלי שינוי התנהגות —
-`<Route>` בלי `element` מציג `<Outlet />`):
-- `/sherutim` — הרשימה הפכה ל-`index`, והשירות `:idntSheryut/*` ילד → `דף הבית ‹ שירותים דיגיטליים ‹ <שירות>`.
-- `/customer-portfolio/sherutim` — אותו דבר.
-- `/employee-portfolio/:section` — `LegacySectionRedirect` הפך ל-`index`, ו-`:itemId` ילד → `‹ <מקטע> ‹ <פריט>`.
+```
+/employee-portfolio/sherutim/123
+├─ /employee-portfolio               → התיק               → "תיק עובד — אבי שפירא"
+├─ /employee-portfolio/sherutim      → :section (index)    → "שירותים דיגיטליים"
+└─ /employee-portfolio/sherutim/123  → sherutim/:id/*      → "<שירות>"
+```
 
-**route של מקטע + מזהה שלא מקונן תחת המקטע** (למשל `/employee-portfolio/sherutim/:id` — אח של `:section`):
-`useRouteCrumbs` מזהה route שה-path שלו מתחיל ב-id של מקטע (`SECTIONS`) ואחריו עוד segment, ומוסיף לפניו
-את פירור המקטע, עם קישור `<הורה>/<מקטע>` →
-`דף הבית ‹ תיק עובד ‹ שירותים דיגיטליים ‹ <שירות>`. לא מוסיפים כשההורה עצמו מקטע
-(`digital-objects/sherutim/:id` — אוברליי נשאר `‹ אובייקטים דיגיטליים ‹ <שירות>`).
+**קידומת שאינה דף** — צריך route **בלי handle** שיתפוס אותה, אחרת route דינמי עלול לתפוס אותה בטעות.
+דוגמה: `digital-objects/sherutim` (אוברליי) היה נתפס ע"י `:section/:itemId` כפריט `"sherutim"`.
+לכן `sherutim` הוא route ביניים בלי handle, והשירות ילד שלו → `‹ אובייקטים דיגיטליים ‹ <שירות>`.
 
 ### routes דינמיים מהתפריט
 

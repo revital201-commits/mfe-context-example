@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from 'react';
-import { Outlet, useSearchParams } from 'react-router-dom';
+import { Outlet, useMatch, useSearchParams } from 'react-router-dom';
 import { useSelectedPersonStore, useCurrentCustomer, type CustomerProfile } from '../store/personStore';
 import { Helper } from '../utils/urlHelper';
 import { useClearUrlSearchOnChange } from '../hooks/useUrlSearch';
 import { usePersonSwitch, SWITCHABLE } from '../hooks/usePersonSwitch';
 import PersonSwitchButton from './PersonSwitchButton';
 import ConfirmDialog from './ConfirmDialog';
+import SherutConfigGate from './SherutConfigGate';
+import { useSherutConfig } from '../hooks/useSherutConfig';
 
 const CUSTOMERS: Record<string, Omit<CustomerProfile, 'type'>> = {
   'C001': { id: 'C001', firstName: 'משה',   lastName: 'ישראלי',  email: 'moshe@mail.co.il',  phone: '050-1111111', address: 'רחוב הרצל 10', city: 'תל אביב',  memberSince: '2019' },
@@ -74,7 +76,12 @@ const CustomerCard: React.FC = () => {
   );
 };
 
-const CustomerPortfolioLayout: React.FC = () => {
+interface Props {
+  /** מוצג במקום ה-routes כשהשירות שב-URL שגוי — דף ה-preview של התיק */
+  sherutFallback?: React.ReactNode;
+}
+
+const CustomerPortfolioLayout: React.FC<Props> = ({ sherutFallback }) => {
   const [searchParams] = useSearchParams();
   const customerId = Helper.getParam('customerId', searchParams) ?? '';
   const customer = useCurrentCustomer();
@@ -83,6 +90,12 @@ const CustomerPortfolioLayout: React.FC = () => {
 
   useClearUrlSearchOnChange(customerId);
   const { switchTo, confirmDialogProps } = usePersonSwitch('customer', customerId);
+
+  // שירות כדף מלא, או שירות אוברליי מעל האובייקטים הדיגיטליים — המעטפת שולפת ובודקת את ההגדרות
+  const sherutPageMatch = useMatch('/customer-portfolio/sherutim/:idntSheryut/*');
+  const sherutOverlayMatch = useMatch('/customer-portfolio/digital-objects/sherutim/:idntSheryut/*');
+  const idntSheryut = (sherutPageMatch ?? sherutOverlayMatch)?.params.idntSheryut ?? null;
+  const sherut = useSherutConfig(idntSheryut);
 
   useEffect(() => {
     if (!customerId) return;
@@ -143,7 +156,11 @@ const CustomerPortfolioLayout: React.FC = () => {
         ) : (
           // key — במעבר ללקוח אחר התוכן נבנה מחדש ולא נשאר בו state של הלקוח הקודם
           <div key={customerId}>
-            <Outlet />
+            {/* שירות שגוי (גם אוברליי) — לא מרנדרים את ה-routes שמתחת, ומציגים את ה-preview של התיק */}
+            {/* שירות ב-URL — דרך השער; אחרת (preview / רשימות) — ה-Outlet ישירות */}
+            {idntSheryut
+              ? <SherutConfigGate state={sherut} fallback={sherutFallback} />
+              : <Outlet />}
           </div>
         )}
       </div>

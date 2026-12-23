@@ -4,7 +4,8 @@ import {useMatch } from 'react-router-dom';
 import { useSelectedPersonStore, useCurrentEmployee, type EmployeeProfile } from '../store/personStore';
 import { Helper } from '../utils/urlHelper';
 import { useClearUrlSearchOnChange } from '../hooks/useUrlSearch';
-import { getSherutMfeConfig, type SherutMfeConfig } from '../services/sherutimService';
+import { useSherutConfig } from '../hooks/useSherutConfig';
+import SherutConfigGate from './SherutConfigGate';
 import SideNav from './SideNav';
 import {
   PortfolioActions,
@@ -31,7 +32,12 @@ const PROFILES: Record<string, Omit<EmployeeProfile, 'type'>> = {
   '1010': { id: '1010', employeeNumber: '1010', tz: '204417735', firstName: 'תמר',   lastName: 'אדלר',    yearsInCompany: 10, unit: 'אגף לוגיסטיקה', department: 'רכש',   role: 'אחראית תחום רכש',  email: 'tamar.adler@org.co.il',  phone: '054-1122334', image: 'https://i.pravatar.cc/150?img=26', skills: ['מכרזים', 'התקשרויות', 'רכש בינלאומי'] },
 };
 
-const EmployeePortfolioLayout: React.FC = () => {
+interface Props {
+  /** מוצג במקום ה-routes כשהשירות שב-URL שגוי — דף ה-preview של התיק */
+  sherutFallback?: React.ReactNode;
+}
+
+const EmployeePortfolioLayout: React.FC<Props> = ({ sherutFallback }) => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const employeeId = Helper.getParam('employeeId', searchParams) ?? '';
@@ -46,15 +52,14 @@ const EmployeePortfolioLayout: React.FC = () => {
   const sherutPageMatch = useMatch('/employee-portfolio/sherutim/:idntSheryut/*');
   const sherutOverlayMatch = useMatch('/employee-portfolio/digital-objects/sherutim/:idntSheryut/*');
   const idntSheryut = (sherutPageMatch ?? sherutOverlayMatch)?.params.idntSheryut ?? null;
+  // המעטפת שולפת ובודקת את הגדרות השירות: הכרטיס צריך אותן, והשירות שמתחת מקבל אותן ממנה
+  const sherut = useSherutConfig(idntSheryut);
+  const mfeConfig = sherut.status === 'ready' ? sherut.config : null;
   // מקטע במצב מלא (/employee-portfolio/:section) — המסגרת בגובה קבוע והגלילה בתוך המקטע, לא בעמוד.
-  // גם כשאוברליי פתוח מעל digital-objects — אחרת הגובה קופץ בפתיחה
-  const isSectionFull = !!useMatch('/employee-portfolio/:section') || !!sherutOverlayMatch;
-  const [mfeConfig, setMfeConfig] = useState<SherutMfeConfig | null>(null);
+  // גם כשאוברליי פתוח מעל digital-objects — אחרת הגובה קופץ בפתיחה. שירות שגוי — מוצג ה-preview
+  const isSectionFullRoute = !!useMatch('/employee-portfolio/:section') || !!sherutOverlayMatch;
+  const isSectionFull = isSectionFullRoute && sherut.status !== 'error';
 
-  useEffect(() => {
-    if (!idntSheryut) { setMfeConfig(null); return; }
-    getSherutMfeConfig(idntSheryut).then(setMfeConfig);
-  }, [idntSheryut]);
 
   useEffect(() => {
     if (!employeeId) return;
@@ -125,7 +130,11 @@ const EmployeePortfolioLayout: React.FC = () => {
           {!notFound && !loading && employee && (
             // key — במעבר לעובד אחר התוכן נבנה מחדש ולא נשאר בו state של העובד הקודם
             <div key={employeeId} className="flex min-h-0 flex-1 flex-col [&>*]:min-h-0 [&>*]:flex-1">
-              <Outlet context={{ mfeConfig }} />
+              {/* שירות שגוי (גם אוברליי) — לא מרנדרים את ה-routes שמתחת, ומציגים את ה-preview של התיק */}
+              {/* שירות ב-URL — דרך השער; אחרת (preview / מקטעים) — ה-Outlet ישירות */}
+              {idntSheryut
+                ? <SherutConfigGate state={sherut} fallback={sherutFallback} />
+                : <Outlet />}
             </div>
           )}
         </div>

@@ -88,6 +88,7 @@ const RouterApp: React.FC = () => {
 
   /**
    * ה-routes — משותפים ל-<Routes> ול-<Breadcrumbs>. הפירור של כל route מוגדר עליו: handle={crumb(...)}.
+   * פירור לכל סגמנט ב-URL — ה-route שמוצג בכל קידומת של הכתובת (useRouteCrumbs), בלי תלות בקינון.
    * "דף הבית" נוסף תמיד ע"י ה-Breadcrumbs ("/" הוא route אח, לא הורה)
    */
   const appRoutes = useMemo(() => (
@@ -95,7 +96,7 @@ const RouterApp: React.FC = () => {
       <Route path="/" element={<HomePage openService={openService} />} />
       <Route path="/select-employee" element={<Padded><SelectEmployeePage /></Padded>} handle={crumb('בחירת עובד')} />
       {/* <Route path="/customer-portfolio" element={<EmployeePortfolioExternalRedirect />}> */}
-        <Route path="/customer-portfolio" element={<Padded><CustomerPortfolioLayout /></Padded>} handle={crumb(personCrumb('תיק לקוח'))}>
+        <Route path="/customer-portfolio" element={<Padded><CustomerPortfolioLayout sherutFallback={<CustomerSherutimPreview openService={openService} />} /></Padded>} handle={crumb(personCrumb('תיק לקוח'))}>
           <Route index element={<CustomerSherutimPreview openService={openService} />} />
           {/* רשימת השירותים הורה של השירות — כדי שה-breadcrumb יהיה תיק ‹ שירותים ‹ שירות */}
           <Route path="sherutim" handle={crumb('שירותים דיגיטליים')}>
@@ -104,7 +105,10 @@ const RouterApp: React.FC = () => {
           </Route>
           {/* שירותי אוברליי — ילד של digital-objects, כך שהדף שמתחת לא נטען מחדש */}
           <Route path="digital-objects" element={<DigitalObjectsPage portfolio="customer" openService={openService} />} handle={crumb('אובייקטים דיגיטליים')}>
-            <Route path="sherutim/:idntSheryut/*" element={<SherutDynamicView portfolio="customer" overlayRoute openService={openService} />} handle={crumb(sherutCrumb)} />
+            {/* "sherutim" בלי handle — הקידומת digital-objects/sherutim אינה דף ולא מקבלת פירור */}
+            <Route path="sherutim">
+              <Route path=":idntSheryut/*" element={<SherutDynamicView portfolio="customer" overlayRoute openService={openService} />} handle={crumb(sherutCrumb)} />
+            </Route>
           </Route>
         </Route>
       {/* </Route> */}
@@ -116,11 +120,14 @@ const RouterApp: React.FC = () => {
         </Route>
       </Route>
       {/* <Route path="/employee-portfolio" element={<EmployeePortfolioExternalRedirect />}> */}
-        <Route path="/employee-portfolio" element={<Padded><EmployeePortfolioLayout /></Padded>} handle={crumb(personCrumb('תיק עובד'))}>
+        <Route path="/employee-portfolio" element={<Padded><EmployeePortfolioLayout sherutFallback={<EmployeePortfolioIndex openService={openService} />} /></Padded>} handle={crumb(personCrumb('תיק עובד'))}>
           <Route index element={<EmployeePortfolioIndex openService={openService} />} />
           {/* שירותי אוברליי — ילד של digital-objects, כך שהדף שמתחת לא נטען מחדש. לפני :section */}
           <Route path="digital-objects" element={<DigitalObjectsPage portfolio="employee" openService={openService} />} handle={crumb('אובייקטים דיגיטליים')}>
-            <Route path="sherutim/:idntSheryut/*" element={<SherutDynamicView portfolio="employee" overlayRoute openService={openService} />} handle={crumb(sherutCrumb)} />
+            {/* "sherutim" בלי handle — הקידומת digital-objects/sherutim אינה דף ולא מקבלת פירור */}
+            <Route path="sherutim">
+              <Route path=":idntSheryut/*" element={<SherutDynamicView portfolio="employee" overlayRoute openService={openService} />} handle={crumb(sherutCrumb)} />
+            </Route>
           </Route>
           <Route path="sherutim/:idntSheryut/*" element={<SherutDynamicView portfolio="employee" openService={openService} />} handle={crumb(sherutCrumb)} />
           <Route path=":section" handle={crumb(sectionCrumb)}>

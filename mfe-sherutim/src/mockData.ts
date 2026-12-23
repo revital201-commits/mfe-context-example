@@ -4,6 +4,7 @@ const EXEMPLAT_MFE = {
   mfeUrl:    'http://localhost:3005/assets/remoteEntry.js',
   mfeScope:  'mfe_sherut_exemplat',
   mfeModule: './App',
+  extendedTabDataUrl: 'https://api-sherut.example.il/GetMoreData?',
 };
 
 // פרמטר objectType כפי שמגיע מהשרת: 1 = עובד, 2 = לקוח. שירות שרלוונטי לשניהם מכיל את המפתח פעמיים.

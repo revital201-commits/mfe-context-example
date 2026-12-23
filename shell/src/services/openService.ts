@@ -68,6 +68,9 @@ export async function resolveRoute(flat: DigitalService & Record<string, any>): 
     scope:     toScalar(flat.serviceSrc?.scope)  ?? '',
     module:    toScalar(flat.serviceSrc?.module) ?? '',
     title: flat.textMenuItem || String(flat.title ?? '') || undefined,
+    // הגדרות הכרטיס של התיק — חלק מהגדרות השירות כמו כל השאר, כדי שהמעטפת לא תשלוף שוב
+    extendedTabDataUrl: toScalar(flat.extendedTabDataUrl) || undefined,
+    selectedActiveTab: toNumber(flat.selectedActiveTab),
     ...(flat.isOverlay && {
       displaySettings: 'overlay' as const,
       overlaySize: toOverlaySize(flat.overlaySize),
@@ -98,6 +101,13 @@ function portfolioRoot(personType: unknown): string {
  */
 function getServiceId(flat: DigitalService & Record<string, any>): string {
   return flat.idntMenuItem ? String(flat.idntMenuItem) : String(flat.idntSheryut ?? '');
+}
+
+function toNumber(v: unknown): number | undefined {
+  const s = toScalar(v as string | string[] | undefined);
+  if (s == null || s === '') return undefined;
+  const n = Number(s);
+  return Number.isFinite(n) ? n : undefined;
 }
 
 function toOverlaySize(v: unknown): OverlaySize {

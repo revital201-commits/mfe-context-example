@@ -1,31 +1,11 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { useParams, useNavigate, useLocation, Navigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation, useOutletContext, Navigate } from 'react-router-dom';
 import { useSelectedPerson } from '../store/personStore';
-import { getSherutMfeConfig, type SherutMfeConfig } from '../services/sherutimService';
+import type { SherutOutletContext } from '../hooks/useSherutConfig';
 import { loadRemoteModule } from '../utils/dynamicFederation';
 import SherutOverlayView from '../components/overlay/SherutOverlayView';
 import SherutPageView, { type Phase } from './SherutPageView';
 import type { OpenService } from '../types/openService';
-
-/**
- * הגדרות השירות: מה-state של הניווט (openService), ואם אין — קישור ישיר / רענון — מה-API.
- * כוללות גם את הגדרות התצוגה (displaySettings / overlaySize / title).
- */
-function useSherutConfig(id: string): SherutMfeConfig | null {
-  const location = useLocation();
-  const fromState = (location.state as { mfeConfig?: SherutMfeConfig } | null)?.mfeConfig ?? null;
-  const [fetched, setFetched] = useState<SherutMfeConfig | null>(null);
-
-  useEffect(() => {
-    if (fromState || !id) return;
-    let cancelled = false;
-    setFetched(null);
-    getSherutMfeConfig(id).then((c) => { if (!cancelled) setFetched(c); });
-    return () => { cancelled = true; };
-  }, [id, fromState]);
-
-  return fromState ?? fetched;
-}
 
 interface Props {
   /** התיק שה-route נמצא בתוכו. בלי תיק — השירות תמיד נפתח כדף מלא, גם אם הוגדר כאוברליי */
@@ -45,7 +25,9 @@ export const SherutDynamicView: React.FC<Props> = ({ portfolio, overlayRoute = f
   const navigate = useNavigate();
   const location = useLocation();
   const person = useSelectedPerson();
-  const mfeConfig = useSherutConfig(id);
+  // המעטפת (תיק / SherutimWrapper) כבר שלפה ובדקה — לכאן מגיעים רק עם הגדרות תקינות.
+  // כאן מחליטים איך להציג: אוברליי או דף מלא
+  const mfeConfig = useOutletContext<SherutOutletContext | undefined>()?.mfeConfig ?? null;
   const root = portfolio ? `/${portfolio}-portfolio` : '';
 
   // דף מלא: חזרה לדף הבית של התיק. אוברליי: נשארים על האובייקטים הדיגיטליים (ההורה — לא נטען מחדש).
@@ -86,9 +68,8 @@ export const SherutDynamicView: React.FC<Props> = ({ portfolio, overlayRoute = f
     return () => { signal.cancelled = true; };
   }, [loadSherut]);
 
-  if (!mfeConfig) {
-    return <div style={{ padding: '48px', textAlign: 'center', color: '#1E3BA2', direction: 'rtl' }}>⏳ טוען הגדרות שירות...</div>;
-  }
+  // לא אמור לקרות — ה-route מרונדר רק מתחת למעטפת עם הגדרות תקינות
+  if (!mfeConfig) return null;
 
   // אוברליי — רק בתוך תיק: האובייקטים הדיגיטליים מתחת, השירות בחלון צף מעליהם. אחרת — דף מלא.
   const isOverlay = mfeConfig.displaySettings === 'overlay' && !!portfolio;
