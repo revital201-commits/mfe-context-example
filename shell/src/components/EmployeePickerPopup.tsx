@@ -1,6 +1,7 @@
 import React, { lazy, Suspense, useEffect, useState } from 'react';
-import type { EmployeePickerPopupProps } from '../hooks/useEmployeePickerPopup';
+import type { EmployeePickerPopupProps, SelectedPerson } from '../hooks/useEmployeePickerPopup';
 import type { PersonType } from '../types/openService';
+import type { PersonRecord } from '../types/personRecord';
 import iconClose from '../assets/icons/icon-close.svg';
 
 const SearchEmployeeMFE = lazy(() => import('mfe_search_employee/App'));
@@ -11,7 +12,7 @@ const SearchEmployeeMFE = lazy(() => import('mfe_search_employee/App'));
  */
 const EmployeePickerPopup: React.FC<EmployeePickerPopupProps> = ({ open, objectType, onSelected, onClose }) => {
   // האדם שנבחר בחיפוש (עוד לא אושר)
-  const [picked, setPicked] = useState<{ idnt: string; personType: PersonType } | null>(null);
+  const [picked, setPicked] = useState<SelectedPerson | null>(null);
 
   // useEffect: כשהפופאפ פתוח — Escape סוגר אותו. cleanup מסיר את המאזין.
   useEffect(() => {
@@ -31,7 +32,7 @@ const EmployeePickerPopup: React.FC<EmployeePickerPopupProps> = ({ open, objectT
   /** אישור הבחירה — מעביר את האדם שנבחר להורה (רק אם נבחר) */
   const submit = () => {
     if (picked)
-       onSelected(picked.idnt, picked.personType);
+       onSelected(picked.idnt, picked.personType, picked.person);
   };
 
   return (
@@ -80,7 +81,7 @@ const EmployeePickerPopup: React.FC<EmployeePickerPopupProps> = ({ open, objectT
                   }
                 >
                   <SearchEmployeeMFE
-                    onSelected={(idnt: string, personType: PersonType) => setPicked({ idnt, personType })}
+                    onSelected={(idnt: string, personType: PersonType, person?: PersonRecord) => setPicked({ idnt, personType, person })}
                     objectType={objectType}
                   />
                 </Suspense>

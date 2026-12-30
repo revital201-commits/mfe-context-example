@@ -1,5 +1,6 @@
 import React, { lazy, Suspense, useEffect, useId, useRef, useState } from 'react';
 import type { PersonType } from '../types/openService';
+import type { PersonRecord } from '../types/personRecord';
 
 const SearchPersonMFE = lazy(() => import('mfe_search_employee/App'));
 
@@ -9,7 +10,7 @@ const AUTOCOMPLETE_POPUP_SELECTOR =
 
 interface Props {
   /** בחירת אדם בחיפוש — ההחלפה עצמה (כולל אישור אם יש שירות פתוח) אצל הקורא */
-  onPick: (idnt: string, personType: PersonType) => void;
+  onPick: (idnt: string, personType: PersonType, person?: PersonRecord) => void;
   objectType?: PersonType[] | null;
   /** מיקום החלונית ביחס לכפתור (left-0 / right-0 וכו') */
   panelClassName?: string;
@@ -74,9 +75,9 @@ const PersonSwitchButton: React.FC<Props> = ({
   }, [open]);
 
   /** נבחר אדם בחיפוש — סוגר את החלונית ומעביר את הבחירה לקורא (שמבצע את ההחלפה) */
-  const handleSelected = (idnt: string, personType: PersonType) => {
+  const handleSelected = (idnt: string, personType: PersonType, person?: PersonRecord) => {
     setOpen(false);
-    onPick(idnt, personType);
+    onPick(idnt, personType, person);
   };
 
   return (

@@ -1,6 +1,7 @@
 import React from 'react';
 import type { AnyPerson } from '../store/personStore';
 import type { PersonType } from '../types/openService';
+import type { PersonRecord } from '../types/personRecord';
 import { SWITCHABLE } from '../hooks/usePersonSwitch';
 import PersonSwitchButton from './PersonSwitchButton';
 
@@ -96,7 +97,7 @@ export const PortfolioIdentity: React.FC<{ person: AnyPerson | null }> = ({ pers
 };
 
 /** כפתור "החלפת עובד" — הקצה השמאלי של שורה 1 */
-export const PortfolioSwitchButton: React.FC<{ onSwitch: (idnt: string, personType: PersonType) => void }> = ({ onSwitch }) => (
+export const PortfolioSwitchButton: React.FC<{ onSwitch: (idnt: string, personType: PersonType, person?: PersonRecord) => void }> = ({ onSwitch }) => (
   <PersonSwitchButton onPick={onSwitch} objectType={SWITCHABLE} label="החלפת עובד" />
 );
 
@@ -121,7 +122,7 @@ export const PortfolioCloseButton: React.FC<{ onClose: () => void }> = ({ onClos
  */
 export const PortfolioHeaderFallback: React.FC<{
   state: 'loading' | 'notFound';
-  onSwitch: (idnt: string, personType: PersonType) => void;
+  onSwitch: (idnt: string, personType: PersonType, person?: PersonRecord) => void;
 }> = ({ state, onSwitch }) => {
   if (state === 'notFound') {
     return (

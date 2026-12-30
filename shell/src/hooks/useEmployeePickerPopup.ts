@@ -1,15 +1,18 @@
 import { useCallback, useRef, useState } from 'react';
 import type { PersonType } from '../types/openService';
+import type { PersonRecord } from '../types/personRecord';
 
 export interface SelectedPerson {
   idnt: string;
   personType: PersonType;
+  /** האובייקט מפקד האיתור — עובר ב-state של הניווט לתיק */
+  person?: PersonRecord;
 }
 
 export interface EmployeePickerPopupProps {
   open: boolean;
   objectType?: PersonType[] | null;
-  onSelected: (idnt: string, personType: PersonType) => void;
+  onSelected: (idnt: string, personType: PersonType, person?: PersonRecord) => void;
   onClose: () => void;
 }
 
@@ -43,8 +46,8 @@ export function useEmployeePickerPopup(): UseEmployeePickerPopupReturn {
   }, []);
 
   /** נקרא מהפופאפ כשנבחר אדם — פותר את ה-Promise עם האדם וסוגר */
-  const onSelected = useCallback((idnt: string, personType: PersonType) => {
-    pendingResolve.current?.({ idnt, personType });
+  const onSelected = useCallback((idnt: string, personType: PersonType, person?: PersonRecord) => {
+    pendingResolve.current?.({ idnt, personType, person });
     pendingResolve.current = null;
     setOpen(false);
   }, []);

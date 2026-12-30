@@ -5,7 +5,12 @@ declare module 'mfe_tasks/App' {
 
 declare module 'mfe_search_employee/App' {
   const App: React.ComponentType<{
-    onSelected?: (idnt: string, personType: import('./types/openService').PersonType) => void;
+    /** person — האובייקט שנבחר; חסר כשהפקד בגרסה ישנה */
+    onSelected?: (
+      idnt: string,
+      personType: import('./types/openService').PersonType,
+      person?: import('./types/personRecord').PersonRecord,
+    ) => void;
     objectType?: import('./types/openService').PersonType[] | null;
     placeholder?: string;
   }>;
