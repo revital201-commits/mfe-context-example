@@ -25,6 +25,21 @@ const MOCK_OVERLAY: Record<string, Pick<SherutMfeConfig, 'overlaySize' | 'title'
   SHR009: { overlaySize: 'm', title: 'עריכת אובייקט דיגיטלי' },
 };
 
+// עד שה-API יחזיר objectType — סוגי האדם של שירותי ה-mock (כמו menuParamsList ב-mfe-sherutim/mockData).
+// [] — שירות שלא תלוי בסוג אדם. שירות שלא ברשימה — לעובד בלבד
+const MOCK_OBJECT_TYPE: Record<string, PersonType[]> = {
+  SHR003: ['employee', 'customer'],
+  SHR006: ['employee', 'customer'],
+  SHR007: ['employee', 'customer'],
+  SHR018: ['employee', 'customer'],
+  SHR013: ['customer'],
+  SHR014: ['customer'],
+  SHR015: ['customer'],
+  SHR019: ['customer'],
+  SHR009: [],
+  SHR010: [],
+};
+
 // In production this would be a real API call:
 // fetch(`/api/sherutim/${idntSheryut}/mfe-config`)
 /**
@@ -38,7 +53,7 @@ export async function getSherutMfeConfig(idntSheryut: string): Promise<SherutMfe
     remoteUrl: 'http://localhost:3005/assets/remoteEntry.js',
     scope: 'mfe_sherut_exemplat',
     module: './App',
-    objectType: ['employee'],
+    objectType: MOCK_OBJECT_TYPE[idntSheryut] ?? ['employee'],
     extendedTabDataUrl: 'https://api-sherut.example.il/GetMoreData?',
     ...(overlay && { displaySettings: 'overlay' as const, ...overlay }),
   };
