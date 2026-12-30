@@ -45,6 +45,9 @@ export interface Sherut {
   /** 'overlay' — השירות נפתח בחלון צף מעל הדף (נקבע בקונפיג של השירות) */
   displaySettings?: 'overlay';
   overlaySize?: 's' | 'm' | 'l';
+  /** הגדרות כרטיס התיק בזמן שהשירות פתוח — עוברות ל-shell יחד עם שאר הגדרות השירות */
+  extendedTabDataUrl?: string;
+  selectedActiveTab?: number;
 }
 
 export type SherutimItem = SherutCategory | Sherut;

@@ -1,35 +1,14 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { useParams, useNavigate, useLocation, Navigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation, useOutletContext, Navigate } from 'react-router-dom';
 import { useSelectedPerson, useSelectedPersonStore } from '../store/personStore';
-import { getSherutMfeConfig, type SherutMfeConfig } from '../services/sherutimService';
+import type { SherutOutletContext } from '../hooks/useSherutConfig';
+import type { SherutMfeConfig } from '../services/sherutimService';
 import { resolveRoute } from '../services/openService';
 import { loadRemoteModule } from '../utils/dynamicFederation';
 import { isServiceRoute } from '../utils/serviceRoute';
 import SherutOverlayView from '../components/overlay/SherutOverlayView';
 import SherutPageView, { type Phase } from './SherutPageView';
 import type { OpenService } from '../types/openService';
-
-/**
- * הגדרות השירות: מה-state של הניווט (openService), ואם אין — קישור ישיר / רענון — מה-API.
- * כוללות גם את הגדרות התצוגה (displaySettings / overlaySize / title).
- */
-function useSherutConfig(id: string): SherutMfeConfig | null {
-  const location = useLocation();
-  const fromState = (location.state as { mfeConfig?: SherutMfeConfig } | null)?.mfeConfig ?? null;
-  const [fetched, setFetched] = useState<SherutMfeConfig | null>(null);
-
-  // useEffect: אם ההגדרות לא הגיעו ב-state — מאפס ומביא אותן מה-API לפי id.
-  // cancelled — מונע עדכון state מתשובה ישנה (id השתנה / הרכיב ירד).
-  useEffect(() => {
-    if (fromState || !id) return;
-    let cancelled = false;
-    setFetched(null);
-    getSherutMfeConfig(id).then((c) => { if (!cancelled) setFetched(c); });
-    return () => { cancelled = true; };
-  }, [id, fromState]);
-
-  return fromState ?? fetched;
-}
 
 /** תוצאת בדיקת הקישור: בודקים עדיין / הקישור תקין / הקישור לא מתאים לשירות */
 type ServiceStatus = 'checking' | 'ready' | 'mismatch';
@@ -121,7 +100,9 @@ export const SherutDynamicView: React.FC<Props> = ({ portfolio, overlayRoute = f
   const navigate = useNavigate();
   const location = useLocation();
   const person = useSelectedPerson();
-  const mfeConfig = useSherutConfig(id);
+  // המעטפת (תיק / SherutimWrapper) כבר שלפה ובדקה — לכאן מגיעים רק עם הגדרות תקינות.
+  // כאן מחליטים איך להציג: אוברליי או דף מלא
+  const mfeConfig = useOutletContext<SherutOutletContext | undefined>()?.mfeConfig ?? null;
   const root = portfolio ? `/${portfolio}-portfolio` : '';
 
   // דף מלא: חזרה לדף הבית של התיק. אוברליי: נשארים על האובייקטים הדיגיטליים (ההורה — לא נטען מחדש).
@@ -176,9 +157,8 @@ export const SherutDynamicView: React.FC<Props> = ({ portfolio, overlayRoute = f
   // בדיקת הקישור — לפני ה-return-ים, כי זה hook. בזמן הפניה מדלגים; הבדיקה רצה על ה-route הנכון
   const serviceStatus = useServiceRouteCheck(id, mfeConfig, portfolio, needsRedirect);
 
-  if (!mfeConfig) {
-    return <div style={{ padding: '48px', textAlign: 'center', color: '#1E3BA2', direction: 'rtl' }}>⏳ טוען הגדרות שירות...</div>;
-  }
+  // לא אמור לקרות — ה-route מרונדר רק מתחת למעטפת עם הגדרות תקינות
+  if (!mfeConfig) return null;
 
   // מפנים, ומעבירים את ה-mfeConfig כדי לא לטעון שוב. rest — שומר על הניווט הפנימי של השירות
   if (needsRedirect) {

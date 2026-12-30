@@ -37,3 +37,5 @@ export const sectionCrumb: CrumbLabel = ({ params }) =>
 
 /** תווית לשירות — כותרת השירות (null בזמן טעינה → הפירור לא מוצג) */
 export const sherutCrumb: CrumbLabel = ({ sherutTitle }) => sherutTitle;
+
+

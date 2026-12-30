@@ -4,12 +4,17 @@ import SectionFullView from './SectionFullView';
 import type { OpenService } from '../types/openService';
 
 /**
- * תאימות לאחור: MFEs ישנים מנווטים ל-/employee-portfolio/:idntSheryut
+ * תאימות לאחור: MFEs ישנים מנווטים ל-/{portfolio}-portfolio/:idntSheryut
  * ללא ה-segment "sherutim". מאחר ש-:section ו-:idntSheryut הם אותו דפוס URL
  * (segment בודד), ההבחנה היא לפי ערך: אם הפרמטר מספרי נתייחס אליו כ-idntSheryut
- * ונפנה ל-/employee-portfolio/sherutim/:idntSheryut. אחרת — מקטע רגיל.
+ * ונפנה ל-/{portfolio}-portfolio/sherutim/:idntSheryut. אחרת — מקטע רגיל.
  */
-const LegacySectionRedirect: React.FC<{ openService?: OpenService }> = ({ openService }) => {
+interface Props {
+  openService?: OpenService;
+  portfolio?: 'employee' | 'customer';
+}
+
+const LegacySectionRedirect: React.FC<Props> = ({ openService, portfolio = 'employee' }) => {
   const { section } = useParams<{ section: string }>();
   const [searchParams] = useSearchParams();
 
@@ -17,13 +22,13 @@ const LegacySectionRedirect: React.FC<{ openService?: OpenService }> = ({ openSe
     const search = searchParams.toString();
     return (
       <Navigate
-        to={`/employee-portfolio/sherutim/${section}${search ? `?${search}` : ''}`}
+        to={`/${portfolio}-portfolio/sherutim/${section}${search ? `?${search}` : ''}`}
         replace
       />
     );
   }
 
-  return <SectionFullView openService={openService} />;
+  return <SectionFullView openService={openService} portfolio={portfolio} />;
 };
 
 export default LegacySectionRedirect;

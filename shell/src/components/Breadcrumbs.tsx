@@ -40,6 +40,9 @@ const Breadcrumbs: React.FC<Props> = ({ routes }) => {
     }
   }, [pathname]);
 
+  // בדף הבית לא מציגים פירורי לחם
+  if (pathname === '/') return null;
+
   // הרשימה המלאה: פירורי ה-route ואחריהם הפירורים שה-MFE הוסיף.
   // הפירור האחרון מוצג כטקסט (הדף הנוכחי), השאר כקישורים.
   const crumbs = [...routeCrumbs, ...extra];

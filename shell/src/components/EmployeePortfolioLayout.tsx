@@ -1,16 +1,16 @@
-import React, { lazy, Suspense, useEffect, useState } from 'react';
+import React, { lazy, Suspense } from 'react';
 import { Outlet, useSearchParams, useNavigate } from 'react-router-dom';
 import {useMatch } from 'react-router-dom';
 import { useCurrentEmployee } from '../store/personStore';
 import { Helper } from '../utils/urlHelper';
 import { useClearUrlSearchOnChange } from '../hooks/useUrlSearch';
-import { getSherutMfeConfig, type SherutMfeConfig } from '../services/sherutimService';
+import { useSherutConfig } from '../hooks/useSherutConfig';
+import SherutConfigGate from './SherutConfigGate';
 import SideNav from './SideNav';
 import {
-  PortfolioCloseButton,
+  PortfolioActions,
   PortfolioHeaderFallback,
   PortfolioIdentity,
-  PortfolioSwitchButton,
 } from './EmployeePortfolioHeader';
 import ConfirmDialog from './ConfirmDialog';
 import { usePersonSwitch } from '../hooks/usePersonSwitch';
@@ -18,12 +18,17 @@ import { useLoadPerson } from '../hooks/useLoadPerson';
 
 const EmployeePortfolioMFE = lazy(() => import('mfe_employee_portfolio/App'));
 
+interface Props {
+  /** מוצג במקום ה-routes כשהשירות שב-URL שגוי — דף ה-preview של התיק */
+  sherutFallback?: React.ReactNode;
+}
+
 /**
  * ה-Layout של תיק עובד: קורא את employeeId מה-URL, טוען את העובד לסטור,
  * טוען את הגדרות השירות הפתוח (אם יש), ומציג: SideNav, כרטיס התיק (MFE employee-portfolio)
  * ואת ה-route הפנימי (Outlet) מתחתיו.
  */
-const EmployeePortfolioLayout: React.FC = () => {
+const EmployeePortfolioLayout: React.FC<Props> = ({ sherutFallback }) => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const employeeId = Helper.getParam('employeeId', searchParams) ?? '';
@@ -37,17 +42,14 @@ const EmployeePortfolioLayout: React.FC = () => {
   const sherutPageMatch = useMatch('/employee-portfolio/sherutim/:idntSheryut/*');
   const sherutOverlayMatch = useMatch('/employee-portfolio/digital-objects/sherutim/:idntSheryut/*');
   const idntSheryut = (sherutPageMatch ?? sherutOverlayMatch)?.params.idntSheryut ?? null;
+  // המעטפת שולפת ובודקת את הגדרות השירות: הכרטיס צריך אותן, והשירות שמתחת מקבל אותן ממנה
+  const sherut = useSherutConfig(idntSheryut);
+  const mfeConfig = sherut.status === 'ready' ? sherut.config : null;
   // מקטע במצב מלא (/employee-portfolio/:section) — המסגרת בגובה קבוע והגלילה בתוך המקטע, לא בעמוד.
-  // גם כשאוברליי פתוח מעל digital-objects — אחרת הגובה קופץ בפתיחה
-  const isSectionFull = !!useMatch('/employee-portfolio/:section') || !!sherutOverlayMatch;
-  const [mfeConfig, setMfeConfig] = useState<SherutMfeConfig | null>(null);
+  // גם כשאוברליי פתוח מעל digital-objects — אחרת הגובה קופץ בפתיחה. שירות שגוי — מוצג ה-preview
+  const isSectionFullRoute = !!useMatch('/employee-portfolio/:section') || !!sherutOverlayMatch;
+  const isSectionFull = isSectionFullRoute && sherut.status !== 'error';
 
-  // useEffect: כשהשירות הפתוח משתנה — טוען את הגדרות ה-MFE שלו (משמשות את כרטיס התיק:
-  // טאב פעיל ונתוני הטאב המורחב). אין שירות פתוח — מאפס.
-  useEffect(() => {
-    if (!idntSheryut) { setMfeConfig(null); return; }
-    getSherutMfeConfig(idntSheryut).then(setMfeConfig);
-  }, [idntSheryut]);
 
   /** סגירת התיק — חזרה לדף הבית */
   const closePortfolio = () => navigate('/');
@@ -66,22 +68,17 @@ const EmployeePortfolioLayout: React.FC = () => {
           ? 'h-[calc(100vh_-_var(--header-height)_-_var(--breadcrumb-space)_-_40px)]'
           : 'min-h-[calc(100vh_-_var(--header-height)_-_var(--breadcrumb-space)_-_40px)]'
       }`}>
-        {/* סגירת התיק — שורה נפרדת מעל הכרטיס, צמודה לימין. לא sticky — רק הכרטיס נדבק */}
-        <div className="mb-3 flex">
-          <PortfolioCloseButton onClose={closePortfolio} />
-        </div>
-
-        {/* כרטיס התיק: שורה 1 — זהות | טאבים | החלפה, שורה 2 — המידע של הטאב הפעיל. נדבק לראש המסך בגלילה */}
+        {/* כרטיס התיק: שורה 1 — זהות | טאבים | החלפה + סגירה, שורה 2 — המידע של הטאב הפעיל. נדבק לראש המסך בגלילה */}
         <div className="sticky top-[calc(var(--header-height)_+_16px)] z-20 rounded-xl border border-[#E2E8F0] bg-white drop-shadow-[0_2px_5px_rgba(0,3,61,0.06)]">
           {loading || notFound ? (
-            <PortfolioHeaderFallback state={notFound ? 'notFound' : 'loading'} onSwitch={switchTo} />
+            <PortfolioHeaderFallback state={notFound ? 'notFound' : 'loading'} onSwitch={switchTo} onClose={closePortfolio} />
           ) : (
-            <Suspense fallback={<PortfolioHeaderFallback state="loading" onSwitch={switchTo} />}>
+            <Suspense fallback={<PortfolioHeaderFallback state="loading" onSwitch={switchTo} onClose={closePortfolio} />}>
               <EmployeePortfolioMFE
                 extendedTabDataUrl={mfeConfig?.extendedTabDataUrl}
                 selectedActiveTab={mfeConfig?.selectedActiveTab}
                 headerEnd={<PortfolioIdentity person={employee} />}
-                headerStart={<PortfolioSwitchButton onSwitch={switchTo} />}
+                headerStart={<PortfolioActions onSwitch={switchTo} onClose={closePortfolio} />}
               />
             </Suspense>
           )}
@@ -94,7 +91,11 @@ const EmployeePortfolioLayout: React.FC = () => {
           {!notFound && !loading && employee && (
             // key — במעבר לעובד אחר התוכן נבנה מחדש ולא נשאר בו state של העובד הקודם
             <div key={employeeId} className="flex min-h-0 flex-1 flex-col [&>*]:min-h-0 [&>*]:flex-1">
-              <Outlet context={{ mfeConfig }} />
+              {/* שירות שגוי (גם אוברליי) — לא מרנדרים את ה-routes שמתחת, ומציגים את ה-preview של התיק */}
+              {/* שירות ב-URL — דרך השער; אחרת (preview / מקטעים) — ה-Outlet ישירות */}
+              {idntSheryut
+                ? <SherutConfigGate state={sherut} fallback={sherutFallback} />
+                : <Outlet />}
             </div>
           )}
         </div>

@@ -101,17 +101,28 @@ export const PortfolioSwitchButton: React.FC<{ onSwitch: (idnt: string, personTy
   <PersonSwitchButton onPick={onSwitch} objectType={SWITCHABLE} label="החלפת עובד" />
 );
 
-/** סגירת התיק — כפתור חץ בשורה נפרדת מעל הכרטיס, צמוד לימין */
+/** סגירת התיק — כפתור חץ, בגובה כפתור ההחלפה */
 export const PortfolioCloseButton: React.FC<{ onClose: () => void }> = ({ onClose }) => (
   <button
     type="button"
     onClick={onClose}
     aria-label="סגירת תיק"
     title="סגירת תיק"
-    className="grid size-9 cursor-pointer place-items-center rounded-md border border-[#006AFF] bg-white p-1.5 text-[#006AFF] hover:bg-[#F0F6FF]"
+    className="grid size-8 shrink-0 cursor-pointer place-items-center rounded-md border border-[#006AFF] bg-white p-1 text-[#006AFF] hover:bg-[#F0F6FF]"
   >
     <ArrowRightIcon />
   </button>
+);
+
+/** הקצה השמאלי של שורה 1 בכרטיס — החלפת עובד + סגירת התיק */
+export const PortfolioActions: React.FC<{
+  onSwitch: (idnt: string, personType: PersonType, person?: PersonRecord) => void;
+  onClose: () => void;
+}> = ({ onSwitch, onClose }) => (
+  <div className="flex shrink-0 items-center gap-2">
+    <PortfolioSwitchButton onSwitch={onSwitch} />
+    <PortfolioCloseButton onClose={onClose} />
+  </div>
 );
 
 /**
@@ -123,12 +134,13 @@ export const PortfolioCloseButton: React.FC<{ onClose: () => void }> = ({ onClos
 export const PortfolioHeaderFallback: React.FC<{
   state: 'loading' | 'notFound';
   onSwitch: (idnt: string, personType: PersonType, person?: PersonRecord) => void;
-}> = ({ state, onSwitch }) => {
+  onClose: () => void;
+}> = ({ state, onSwitch, onClose }) => {
   if (state === 'notFound') {
     return (
       <div className="flex h-[76px] items-center justify-between gap-5 rounded-xl bg-[#F7FAFC] px-5">
         <span className="text-base text-[#00033D]">עובד לא נמצא</span>
-        <PortfolioSwitchButton onSwitch={onSwitch} />
+        <PortfolioActions onSwitch={onSwitch} onClose={onClose} />
       </div>
     );
   }
@@ -145,7 +157,7 @@ export const PortfolioHeaderFallback: React.FC<{
             </div>
           ))}
         </div>
-        <PortfolioSwitchButton onSwitch={onSwitch} />
+        <PortfolioActions onSwitch={onSwitch} onClose={onClose} />
       </div>
       <div className="flex min-h-9 items-center gap-9 overflow-hidden px-5 py-3" aria-hidden>
         {['w-16', 'w-24', 'w-20', 'w-28', 'w-16', 'w-20'].map((w, i) => (

@@ -8,8 +8,11 @@ export default defineConfig({
     react(),
     {
       name: 'string-replace',
+      // בלי שינוי — לא מחזירים כלום, כדי לא לשבור את ה-sourcemap (DevTools).
+      // יש שינוי — map: null: ההחלפה באותו אורך (8 תווים), כך שהמיפוי הקיים נשאר נכון
       transform(code) {
-        return code.replace(/dev-repo/g, 'env/repo');
+        if (!code.includes('dev-repo')) return null;
+        return { code: code.replace(/dev-repo/g, 'env/repo'), map: null };
       },
     },
     federation({
