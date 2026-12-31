@@ -15,6 +15,7 @@ const MOCK_SHERUTIM = [
   { id: 's5', idntSheryut: 'SHR005', title: 'דיווח שעות עבודה',   status: 'ממתין', mfeConfig: EXEMPLAT_MFE },
 ];
 
+/** כרטיס שירות: כותרת + תגית סטטוס צבעונית; לחיצה פותחת את השירות */
 const SherutimCard: React.FC<{ title: string; status: string; onClick: () => void }> = ({ title, status, onClick }) => (
   <div
     onClick={onClick}
@@ -48,6 +49,7 @@ const SherutimCard: React.FC<{ title: string; status: string; onClick: () => voi
   </div>
 );
 
+/** תצוגה מקדימה (גרסה מקומית ישנה): 3 שירותים ראשונים + "הצג הכל". לחיצה מנווטת לשירות עם ה-mfeConfig ב-state */
 export const SherutimPreview: React.FC = () => {
   const [searchParams] = useSearchParams();
   const employeeId = searchParams.get('employeeId');
@@ -81,6 +83,7 @@ export const SherutimPreview: React.FC = () => {
   );
 };
 
+/** כל השירותים (גרסה מקומית ישנה) + "חזרה" לתיק העובד */
 export const SherutimFull: React.FC = () => {
   const [searchParams] = useSearchParams();
   const employeeId = searchParams.get('employeeId');

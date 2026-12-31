@@ -5,10 +5,15 @@ import { resolveBlankUrl } from './openInBlank';
 import type { SherutMfeConfig } from './sherutimService';
 import { useSelectedPersonStore } from '../store/personStore';
 
+/** פרמטר יכול להופיע כמה פעמים (ואז הוא מערך) — מחזיר את הערך הראשון */
 function toScalar(v: string | string[] | undefined): string | undefined {
   return Array.isArray(v) ? v[0] : v;
 }
 
+/**
+ * בונה את פרטי טעינת ה-MFE (remoteUrl + scope + module) מתוך הפרמטרים של השירות.
+ * אם אין scope ואין module — השירות אינו MFE ומוחזר undefined.
+ */
 function getSreviceSrcFromSrcParams(
   meta: Service,
   scope: string | string[] | undefined,
@@ -23,6 +28,13 @@ function getSreviceSrcFromSrcParams(
   };
 }
 
+/**
+ * "משטח" את אובייקט השירות שהגיע מה-API לאובייקט שטוח (DigitalService):
+ * 1. הופך את menuParamsList (רשימת key/value) לאובייקט; מפתח שחוזר כמה פעמים הופך למערך.
+ * 2. מוציא החוצה פרמטרים מיוחדים (scope/module → serviceSrc, objectType → רשימה מנורמלת,
+ *    displaySettings → isOverlay) ושאר הפרמטרים נשארים כמו שהם.
+ * 3. מוסיף שדות מהשירות עצמו (טקסטים, מזהים, האם נפתח בטאב חדש).
+ */
 export function flattenMeta(meta: Service): DigitalService {
   const params: Record<string, string | string[]> = {};
   for (const p of meta.menuParamsList) {
@@ -54,6 +66,12 @@ export function flattenMeta(meta: Service): DigitalService {
   } as DigitalService;
 }
 
+/**
+ * מחליט איך לפתוח שירות ולאן:
+ * - שירות "blank" — מחזיר URL חיצוני לפתיחה בטאב חדש.
+ * - אחרת — בונה route פנימי (בתוך התיק של האדם, או /sherutim/:id אם השירות לא תלוי באדם),
+ *   מקודד את הפרמטרים ב-q, ומצרף ב-state את ה-mfeConfig כדי שהדף לא יצטרך לבקש אותו שוב.
+ */
 export async function resolveRoute(flat: DigitalService & Record<string, any>): Promise<ResolvedRoute> {
   if (flat.isTaregtBlank) {
     const url = await resolveBlankUrl(flat);
@@ -110,6 +128,7 @@ function toNumber(v: unknown): number | undefined {
   return Number.isFinite(n) ? n : undefined;
 }
 
+/** מנרמל את גודל האוברליי ל-'s' / 'm' / 'l' (כל ערך לא מוכר → 'm') */
 function toOverlaySize(v: unknown): OverlaySize {
   const s = String(Array.isArray(v) ? v[0] : v ?? '').toLowerCase();
   return s === 's' || s === 'l' ? s : 'm';

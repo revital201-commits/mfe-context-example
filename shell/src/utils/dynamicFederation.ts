@@ -8,6 +8,11 @@ interface RemoteContainer {
 // Cache by remoteUrl so the same remote entry is only fetched once
 const containers = new Map<string, RemoteContainer>();
 
+/**
+ * טוען רכיב React מ-MFE מרוחק בזמן ריצה (Module Federation דינמי):
+ * 1. אם ה-remoteEntry של הכתובת עוד לא נטען — מייבא אותו (import דינמי), מאתחל (init) ושומר במטמון.
+ * 2. מבקש מה-container את המודול (למשל './App') ומחזיר את ה-default export שלו.
+ */
 export async function loadRemoteModule(
   remoteUrl: string,
   moduleName: string,

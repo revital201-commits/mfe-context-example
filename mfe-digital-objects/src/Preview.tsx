@@ -27,6 +27,7 @@ interface Props {
   onSearchChange?: (value: string) => void;
 }
 
+/** שורת אובייקט: שם, סוג ותאריך, פרטים, תגית סטטוס, וכפתורי "עריכה" (אם יש) ו"התמקד" */
 const ObjectRow: React.FC<{ obj: DigitalObject; onFocus?: () => void; onEdit?: () => void }> = ({ obj, onFocus, onEdit }) => {
   const s = STATUS_STYLE[obj.status];
   return (
@@ -73,6 +74,10 @@ const ObjectRow: React.FC<{ obj: DigitalObject; onFocus?: () => void; onEdit?: (
   );
 };
 
+/**
+ * תצוגה מקדימה של האובייקטים הדיגיטליים: חיפוש, 3 התוצאות הראשונות, ומונה של השאר.
+ * "סינון מורחב" עובר למצב מלא עם הסינונים פתוחים. לא מוצג כלום כשאין עובד.
+ */
 const Preview: React.FC<Props> = ({ openService, onShowAll, onFocusItem, search: hostSearch, onSearchChange }) => {
   const employee = useEmployee();
   const [search, setSearch] = useSearchValue(hostSearch, onSearchChange);
@@ -82,6 +87,7 @@ const Preview: React.FC<Props> = ({ openService, onShowAll, onFocusItem, search:
 
   if (!employee) return null;
 
+  // סינון לפי טקסט החיפוש בשם / סוג / פרטים
   const filtered = MOCK_OBJECTS.filter(o =>
     o.name.includes(search) || o.type.includes(search) || o.details.includes(search)
   );

@@ -1,6 +1,10 @@
 import React from 'react';
 import { useAppContext } from '../store/appContext';
 
+/**
+ * בורר יחידת עבודה (select): מציג את היחידות הזמינות ומעדכן את היחידה הנבחרת בסטור.
+ * אם יש יחידה אחת או פחות — אין מה לבחור והרכיב לא מוצג.
+ */
 export const UnitSelector: React.FC = () => {
   const { availableUnits, selectedUnit, setSelectedUnit } = useAppContext();
 

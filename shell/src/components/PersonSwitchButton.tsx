@@ -1,5 +1,6 @@
 import React, { lazy, Suspense, useEffect, useId, useRef, useState } from 'react';
 import type { PersonType } from '../types/openService';
+import type { PersonRecord } from '../types/personRecord';
 
 const SearchPersonMFE = lazy(() => import('mfe_search_employee/App'));
 
@@ -9,7 +10,7 @@ const AUTOCOMPLETE_POPUP_SELECTOR =
 
 interface Props {
   /** בחירת אדם בחיפוש — ההחלפה עצמה (כולל אישור אם יש שירות פתוח) אצל הקורא */
-  onPick: (idnt: string, personType: PersonType) => void;
+  onPick: (idnt: string, personType: PersonType, person?: PersonRecord) => void;
   objectType?: PersonType[] | null;
   /** מיקום החלונית ביחס לכפתור (left-0 / right-0 וכו') */
   panelClassName?: string;
@@ -26,6 +27,7 @@ const SwitchIcon: React.FC = () => (
 
 /** ה-input נוצר בתוך ה-MFE (lazy) — האפקט של אח באותו Suspense רץ רק אחרי שהוא נכנס ל-DOM */
 const FocusFirstInput: React.FC<{ scope: React.RefObject<HTMLElement | null> }> = ({ scope }) => {
+  // useEffect: אחרי שהרכיב נכנס ל-DOM (כלומר ה-MFE כבר נטען) — מעביר פוקוס ל-input הראשון בחלונית
   useEffect(() => {
     scope.current?.querySelector('input')?.focus();
   }, [scope]);
@@ -48,6 +50,8 @@ const PersonSwitchButton: React.FC<Props> = ({
   const buttonRef = useRef<HTMLButtonElement>(null);
   const panelId = useId();
 
+  // useEffect: כשהחלונית פתוחה — נרשם ל-mousedown (לחיצה מחוץ לרכיב ומחוץ לרשימת
+  // ההשלמה סוגרת) ול-Escape (סוגר ומחזיר פוקוס לכפתור). cleanup מסיר את המאזינים.
   useEffect(() => {
     if (!open) return;
     const onMouseDown = (e: MouseEvent) => {
@@ -70,9 +74,10 @@ const PersonSwitchButton: React.FC<Props> = ({
     };
   }, [open]);
 
-  const handleSelected = (idnt: string, personType: PersonType) => {
+  /** נבחר אדם בחיפוש — סוגר את החלונית ומעביר את הבחירה לקורא (שמבצע את ההחלפה) */
+  const handleSelected = (idnt: string, personType: PersonType, person?: PersonRecord) => {
     setOpen(false);
-    onPick(idnt, personType);
+    onPick(idnt, personType, person);
   };
 
   return (

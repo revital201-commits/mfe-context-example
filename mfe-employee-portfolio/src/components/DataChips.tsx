@@ -1,5 +1,6 @@
 import React from 'react';
 
+/** הופך אובייקט נתונים לרשימת [תווית, ערך] בלי ערכים ריקים (null / '') */
 export const nonEmpty = (data?: Record<string, string>) =>
   data ? Object.entries(data).filter(([, value]) => value != null && value !== '') : [];
 
@@ -25,6 +26,7 @@ export const ChevronDownIcon: React.FC<{ size?: number; className?: string }> = 
   </svg>
 );
 
+/** צ'יפ התראה אדום: אייקון + "תווית: ערך" (נחתך, הטקסט המלא ב-tooltip) */
 export const AlertChip: React.FC<{ label: string; value: string }> = ({ label, value }) => (
   <span
     title={`${label}: ${value}`}
@@ -37,6 +39,7 @@ export const AlertChip: React.FC<{ label: string; value: string }> = ({ label, v
   </span>
 );
 
+/** צ'יפ קישור — נפתח בטאב חדש */
 export const LinkChip: React.FC<{ label: string; href: string }> = ({ label, href }) => (
   <a
     href={href}

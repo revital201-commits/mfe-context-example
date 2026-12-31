@@ -2,10 +2,16 @@ import type { DigitalService } from '../types/openService';
 import { useSelectedPersonStore } from '../store/personStore';
 import { useAppContext } from '../store/appContext';
 
+/** מוסיף https:// לכתובת אם אין בה פרוטוקול */
 function buildBaseUrl(textNativ: string): string {
   return textNativ.includes('http') ? textNativ : `https://${textNativ}`;
 }
 
+/**
+ * שואל את השרת (בכתובת queryParamsUrl) מה ה-URL הסופי לפתיחה.
+ * שולח את פרטי האדם והיחידה הנוכחיים כ-query params (עם cookies),
+ * ומחזיר את התשובה כמחרוזת.
+ */
 async function fetchUrlWithParams(queryParamsUrl: string): Promise<string> {
   const person = useSelectedPersonStore.getState().person;
   const unit = useAppContext.getState().selectedUnit;
@@ -22,6 +28,13 @@ async function fetchUrlWithParams(queryParamsUrl: string): Promise<string> {
   return String(data);
 }
 
+/**
+ * מחליט מה ה-URL הסופי לפי סוגי האובייקט שהשירות תומך בהם (objectType):
+ * - גם עובד וגם לקוח — מבקש את ה-URL מהשרת (אם הוגדר QueryParamsUrl), אחרת הכתובת הבסיסית.
+ * - רק עובד / רק לקוח — מחליף placeholders בכתובת ([asas]=מזהה אדם, [ddd]=שם מלא,
+ *   [www]=מזהה יחידה, [aasss]=שם יחידה) בערכים מהסטורים.
+ * - אחרת — מחזיר את הכתובת הבסיסית כמו שהיא.
+ */
 async function resolveUrlWithParams(flat: DigitalService & Record<string, any>, baseUrl: string): Promise<string> {
   const person = useSelectedPersonStore.getState().person;
   const unit = useAppContext.getState().selectedUnit;
@@ -55,11 +68,13 @@ async function resolveUrlWithParams(flat: DigitalService & Record<string, any>, 
   return baseUrl;
 }
 
+/** מחשב את ה-URL המלא לשירות שנפתח בטאב חדש (בסיס + החלפת פרמטרים) */
 export async function resolveBlankUrl(flat: DigitalService): Promise<string> {
   const baseUrl = buildBaseUrl(String(flat.textNativ ?? ''));
   return resolveUrlWithParams(flat, baseUrl);
 }
 
+/** מחשב את ה-URL ופותח אותו בחלון/טאב חדש, עם הגדרות החלון (setup) מהשירות */
 export async function openInBlank(flat: DigitalService): Promise<void> {
   const url = await resolveBlankUrl(flat);
   window.open(url, '_blank', String(flat.setup ?? ''));

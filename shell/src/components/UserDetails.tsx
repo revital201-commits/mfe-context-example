@@ -41,12 +41,15 @@ const Avatar: React.FC<{ image?: string; name?: string }> = ({ image, name }) =>
   </div>
 );
 
+/** בלוק המשתמש בהדר (שם, יחידה, אווטאר), ולחיצה על החץ/האווטאר פותחת/סוגרת את UserPopup */
 export const UserDetails: React.FC = () => {
   const user = useUser();
   const selectedUnit = useSelectedUnit();
   const [popupOpen, setPopupOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
+  // useEffect עם [] — ב-mount נרשם ל-mousedown על המסמך: לחיצה מחוץ לבלוק סוגרת את הפופאפ.
+  // cleanup מסיר את המאזין ב-unmount.
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (ref.current && !ref.current.contains(e.target as Node)) {

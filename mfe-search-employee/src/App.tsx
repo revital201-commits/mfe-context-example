@@ -1,46 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { CUSTOMERS, EMPLOYEES, type AnyPerson, type PersonType } from './mockPersons';
 import './index.css';
-
-type PersonType = 'employee' | 'customer';
-
-interface Employee {
-  type: 'employee';
-  id: string;
-  name: string;
-  department: string;
-  role: string;
-}
-
-interface Customer {
-  type: 'customer';
-  id: string;
-  name: string;
-  city: string;
-  memberSince: string;
-}
-
-type AnyPerson = Employee | Customer;
-
-const EMPLOYEES: Employee[] = [
-  { type: 'employee', id: '1001', name: 'דנה לוי',     department: 'כספים', role: 'מנהלת חשבונות' },
-  { type: 'employee', id: '1002', name: 'יוסי כהן',    department: 'HR',    role: 'רכז גיוס' },
-  { type: 'employee', id: '1003', name: 'מיכל גולן',   department: 'IT',    role: 'מפתחת Full Stack' },
-  { type: 'employee', id: '1004', name: 'אבי שפירא',   department: 'כספים', role: 'מנהל תקציב' },
-  { type: 'employee', id: '1005', name: 'רינת ברק',    department: 'HR',    role: 'מנהלת HR' },
-  { type: 'employee', id: '1006', name: 'נועם אלון',   department: 'IT',    role: 'ארכיטקט מערכות' },
-  { type: 'employee', id: '1007', name: 'שירה מזרחי',  department: 'כספים', role: 'רואת חשבון' },
-  { type: 'employee', id: '1008', name: 'גל פרידמן',   department: 'IT',    role: 'מפתח Backend' },
-  { type: 'employee', id: '1009', name: 'עומר נחום',   department: 'תפעול', role: 'ראש צוות תפעול' },
-  { type: 'employee', id: '1010', name: 'תמר אדלר',    department: 'לוגיסטיקה', role: 'אחראית תחום רכש' },
-];
-
-const CUSTOMERS: Customer[] = [
-  { type: 'customer', id: 'C001', name: 'משה ישראלי',  city: 'תל אביב',  memberSince: '2019' },
-  { type: 'customer', id: 'C002', name: 'רחל כהן',     city: 'חיפה',     memberSince: '2021' },
-  { type: 'customer', id: 'C003', name: 'דוד לוי',     city: 'ירושלים',  memberSince: '2020' },
-  { type: 'customer', id: 'C004', name: 'שרה אברהם',   city: 'באר שבע',  memberSince: '2022' },
-  { type: 'customer', id: 'C005', name: 'יעקב פרידמן', city: 'רמת גן',   memberSince: '2018' },
-];
 
 const TYPE_LABEL: Record<PersonType, string> = {
   employee: 'עובד',
@@ -67,29 +27,38 @@ const IconSearch: React.FC = () => (
 );
 
 interface Props {
-  onSelected?: (id: string, personType: PersonType) => void;
+  /** person — האובייקט המלא שנבחר, כדי שההורה לא יצטרך לשלוף אותו שוב */
+  onSelected?: (id: string, personType: PersonType, person: AnyPerson) => void;
   objectType?: PersonType[] | null;
   /** טקסט ה-placeholder — ברירת המחדל לפי העיצוב של דף הבית */
   placeholder?: string;
 }
 
+/**
+ * חיפוש אדם (עובד / לקוח) לפי שם או מזהה, עם רשימת השלמה נפתחת.
+ * objectType מגביל אילו סוגים מופיעים; בחירה מדווחת להורה דרך onSelected.
+ */
 const App: React.FC<Props> = ({ onSelected, objectType, placeholder }) => {
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState<AnyPerson | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
+  // כל האנשים שמותר לחפש — לפי objectType (בלי objectType: כולם)
   const allPersons: AnyPerson[] = [
     ...(objectType == null || objectType.includes('employee') ? EMPLOYEES : []),
     ...(objectType == null || objectType.includes('customer') ? CUSTOMERS : []),
   ];
 
+  // התוצאות: אנשים שהמזהה או השם שלהם מכילים את הטקסט (טקסט ריק → אין תוצאות)
   const filtered = query.trim()
     ? allPersons.filter(
         (p) => p.id.includes(query.trim()) || p.name.includes(query.trim())
       )
     : [];
 
+  // useEffect עם [] — ב-mount נרשם ל-mousedown: לחיצה מחוץ לרכיב סוגרת את הרשימה.
+  // cleanup מסיר את המאזין.
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
@@ -100,17 +69,19 @@ const App: React.FC<Props> = ({ onSelected, objectType, placeholder }) => {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  /** הקלדה: מעדכן את הטקסט, מבטל בחירה קודמת ופותח את הרשימה */
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setQuery(e.target.value);
     setSelected(null);
     setOpen(true);
   };
 
+  /** בחירת אדם: שומר אותו, מציג את המזהה בשדה, סוגר את הרשימה ומדווח להורה */
   const handleSelect = (person: AnyPerson) => {
     setSelected(person);
     setQuery(person.id);
     setOpen(false);
-    onSelected?.(person.id, person.type);
+    onSelected?.(person.id, person.type, person);
   };
 
   return (

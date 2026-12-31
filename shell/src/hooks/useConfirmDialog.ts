@@ -21,12 +21,16 @@ export function useConfirmDialog() {
   const [options, setOptions] = useState<ConfirmOptions | null>(null);
   const pendingResolve = useRef<((ok: boolean) => void) | null>(null);
 
+  // options — תוכן הדיאלוג הפתוח (null = סגור). pendingResolve — ה-resolve של ה-Promise שממתין לתשובה.
+
+  /** סוגר את הדיאלוג ופותר את ה-Promise הממתין עם התשובה (true=אישור, false=ביטול) */
   const settle = useCallback((ok: boolean) => {
     pendingResolve.current?.(ok);
     pendingResolve.current = null;
     setOptions(null);
   }, []);
 
+  /** פותח את הדיאלוג עם הטקסטים שהתקבלו ומחזיר Promise שייפתר כשהמשתמש יבחר */
   const confirm = useCallback((opts: ConfirmOptions): Promise<boolean> => {
     pendingResolve.current?.(false); // בקשה קודמת שלא נענתה — נחשבת כביטול
     setOptions(opts);
@@ -36,6 +40,7 @@ export function useConfirmDialog() {
   const onConfirm = useCallback(() => settle(true), [settle]);
   const onCancel = useCallback(() => settle(false), [settle]);
 
+  // ה-props שמעבירים ל-<ConfirmDialog {...dialogProps} />
   const dialogProps: ConfirmDialogProps = {
     open: options !== null,
     title: options?.title ?? '',

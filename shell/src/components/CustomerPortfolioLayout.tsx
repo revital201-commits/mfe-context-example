@@ -1,22 +1,16 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { Outlet, useMatch, useSearchParams } from 'react-router-dom';
-import { useSelectedPersonStore, useCurrentCustomer, type CustomerProfile } from '../store/personStore';
+import { useCurrentCustomer } from '../store/personStore';
 import { Helper } from '../utils/urlHelper';
 import { useClearUrlSearchOnChange } from '../hooks/useUrlSearch';
 import { usePersonSwitch, SWITCHABLE } from '../hooks/usePersonSwitch';
+import { useLoadPerson } from '../hooks/useLoadPerson';
 import PersonSwitchButton from './PersonSwitchButton';
 import ConfirmDialog from './ConfirmDialog';
 import SherutConfigGate from './SherutConfigGate';
 import { useSherutConfig } from '../hooks/useSherutConfig';
 
-const CUSTOMERS: Record<string, Omit<CustomerProfile, 'type'>> = {
-  'C001': { id: 'C001', firstName: 'משה',   lastName: 'ישראלי',  email: 'moshe@mail.co.il',  phone: '050-1111111', address: 'רחוב הרצל 10', city: 'תל אביב',  memberSince: '2019' },
-  'C002': { id: 'C002', firstName: 'רחל',   lastName: 'כהן',     email: 'rachel@mail.co.il', phone: '052-2222222', address: 'שדרות הנשיא 5', city: 'חיפה',    memberSince: '2021' },
-  'C003': { id: 'C003', firstName: 'דוד',   lastName: 'לוי',     email: 'david@mail.co.il',  phone: '054-3333333', address: 'רחוב יפו 22',   city: 'ירושלים', memberSince: '2020' },
-  'C004': { id: 'C004', firstName: 'שרה',   lastName: 'אברהם',   email: 'sarah@mail.co.il',  phone: '050-4444444', address: 'רחוב הנגב 3',  city: 'באר שבע', memberSince: '2022' },
-  'C005': { id: 'C005', firstName: 'יעקב',  lastName: 'פרידמן',  email: 'yaakov@mail.co.il', phone: '052-5555555', address: 'רחוב ביאליק 8', city: 'רמת גן',  memberSince: '2018' },
-};
-
+/** כרטיס פרטי הלקוח (עמודה ימנית) — קורא את הלקוח הנבחר מהסטור; אם אין לקוח לא מציג כלום */
 const CustomerCard: React.FC = () => {
   const customer = useCurrentCustomer();
 
@@ -81,12 +75,15 @@ interface Props {
   sherutFallback?: React.ReactNode;
 }
 
+/**
+ * ה-Layout של תיק לקוח: קורא את customerId מה-URL, טוען את הלקוח לסטור,
+ * ומציג כרטיס לקוח + כפתור החלפה בצד, ואת ה-route הפנימי (Outlet) בתוכן.
+ */
 const CustomerPortfolioLayout: React.FC<Props> = ({ sherutFallback }) => {
   const [searchParams] = useSearchParams();
   const customerId = Helper.getParam('customerId', searchParams) ?? '';
   const customer = useCurrentCustomer();
-  const [loading, setLoading] = useState(false);
-  const [notFound, setNotFound] = useState(false);
+  const { loading, notFound } = useLoadPerson('customer', customerId);
 
   useClearUrlSearchOnChange(customerId);
   const { switchTo, confirmDialogProps } = usePersonSwitch('customer', customerId);
@@ -96,36 +93,6 @@ const CustomerPortfolioLayout: React.FC<Props> = ({ sherutFallback }) => {
   const sherutOverlayMatch = useMatch('/customer-portfolio/digital-objects/sherutim/:idntSheryut/*');
   const idntSheryut = (sherutPageMatch ?? sherutOverlayMatch)?.params.idntSheryut ?? null;
   const sherut = useSherutConfig(idntSheryut);
-
-  useEffect(() => {
-    if (!customerId) return;
-    const { setSelectedPerson, setIsLoadingPerson } = useSelectedPersonStore.getState();
-    setLoading(true);
-    setIsLoadingPerson(true);
-    setNotFound(false);
-    const timer = setTimeout(() => {
-      const raw = CUSTOMERS[customerId] ?? null;
-      if (!raw) {
-        setLoading(false);
-        setIsLoadingPerson(false);
-        setNotFound(true);
-        return;
-      }
-      setSelectedPerson({ type: 'customer', ...raw });
-      setLoading(false);
-      setIsLoadingPerson(false);
-    }, 400);
-    // החלפה מהירה A→B — הטעינה של A מבוטלת ולא דורסת את B בסטור
-    return () => clearTimeout(timer);
-  }, [customerId]);
-
-  // Clear store only when the layout fully unmounts, not on sub-route changes
-  useEffect(() => {
-    return () => {
-      useSelectedPersonStore.getState().clearSelectedPerson();
-      useSelectedPersonStore.getState().setIsLoadingPerson(false);
-    };
-  }, []);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'row', gap: '24px', alignItems: 'flex-start', direction: 'rtl' }}>

@@ -17,6 +17,7 @@ const ExternalIframeView: React.FC = () => {
   const iframeUrl = (location.state as { iframeUrl?: string } | null)?.iframeUrl;
   const search = searchParams.toString() ? `?${searchParams.toString()}` : '';
 
+  /** חזרה לרשימת המקטע בתיק העובד, עם אותם query params */
   const backToList = () => navigate(`/employee-portfolio/${section}${search}`);
 
   const backBtnStyle: React.CSSProperties = {

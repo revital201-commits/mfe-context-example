@@ -10,9 +10,11 @@ import { attachMfeUsageInterceptor } from 'shell/mfeUsage';
 /** המזהה הייחודי של ה-MFE. חייב להתאים למה שה-middleware בשרת מכיר. */
 export const IDNT_MFE: string = import.meta.env.VITE_IDNT_MFE ?? 'mfe-search-employee';
 
+/** instance עם כתובת בסיס מה-env ושליחת cookies בכל בקשה */
 export const http = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL ?? '/api',
   withCredentials: true,
 });
 
+// מחבר את מנגנון ספירת השימוש (מה-shell): הבקשה הראשונה בטאב תישא את כותרת ה-idntMfe
 attachMfeUsageInterceptor(http, IDNT_MFE);

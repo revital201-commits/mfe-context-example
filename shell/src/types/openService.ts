@@ -42,10 +42,15 @@ export const OBJECT_TYPE = {
 
 export type PersonType = 'employee' | 'customer' | 'mishtamesh';
 
+/** מפה הפוכה: קוד מספרי (כמחרוזת) → שם הסוג. למשל '1' → 'employee' */
 const reverseObjectType = Object.fromEntries(
   Object.entries(OBJECT_TYPE).map(([k, v]) => [String(v), k as PersonType])
 );
 
+/**
+ * ממיר objectType מה-API (קוד בודד או מערך קודים, כמחרוזות) לרשימת שמות סוגים.
+ * קודים לא מוכרים מסוננים החוצה; null/undefined → רשימה ריקה.
+ */
 export function toObjectTypeList(objectType: string | string[] | null | undefined): PersonType[] {
   if (objectType == null) return [];
   const arr = Array.isArray(objectType) ? objectType : [objectType];

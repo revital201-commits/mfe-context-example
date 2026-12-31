@@ -23,25 +23,30 @@ interface State {
 class ErrorBoundary extends React.Component<Props, State> {
   state: State = { hasError: false };
 
+  /** React קורא לזה כשילד זורק שגיאה ב-render — מעביר למצב שגיאה עם ההודעה */
   static getDerivedStateFromError(error: unknown): State {
     return { hasError: true, message: error instanceof Error ? error.message : String(error) };
   }
 
+  /** אחרי שנתפסה שגיאת render — מדפיס אותה (עם מידע על הרכיב) לקונסול */
   componentDidCatch(error: unknown, info: React.ErrorInfo) {
     // כאן אפשר לשלוח דיווח ל-monitoring (Sentry וכו')
     console.error('[mfe-sherutim] render error:', error, info);
   }
 
+  /** ב-mount — נרשם לדחיות Promise שלא טופלו (אלא אם בוטל ב-prop) */
   componentDidMount() {
     if (this.props.catchUnhandledRejections !== false) {
       window.addEventListener('unhandledrejection', this.handleRejection);
     }
   }
 
+  /** ב-unmount — מסיר את המאזין */
   componentWillUnmount() {
     window.removeEventListener('unhandledrejection', this.handleRejection);
   }
 
+  /** דחיית Promise לא מטופלת — מדפיס, מונע את השגיאה הדיפולטית, ועובר למצב שגיאה */
   private handleRejection = (event: PromiseRejectionEvent) => {
     console.error('[mfe-sherutim] unhandled promise rejection:', event.reason);
     event.preventDefault(); // מונע את שגיאת הקונסול הדיפולטית
@@ -52,6 +57,7 @@ class ErrorBoundary extends React.Component<Props, State> {
     });
   };
 
+  /** "נסה שוב" — מאפס את מצב השגיאה ומרנדר שוב את הילדים */
   private handleRetry = () => {
     // מאפס את הגבול; אם הנתונים לא נטענו בכלל, טעינה מחדש של העמוד אמינה יותר
     this.setState({ hasError: false, message: undefined });

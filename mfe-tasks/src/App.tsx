@@ -65,6 +65,7 @@ interface Props {
   openService?: (meta: Record<string, any>) => void;
 }
 
+/** מטלות היחידה: שורת מונים (KPI) + טבלת מטלות, נטענים לפי היחידה הנבחרת ב-shell */
 const App: React.FC<Props> = () => {
   // ✅ צורך ישירות מהסטור של ה-Shell — אין props, אין drilling
   const selectedUnit = useSelectedUnit();
@@ -73,6 +74,7 @@ const App: React.FC<Props> = () => {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [loading, setLoading] = useState(false);
 
+  // useEffect: בכל שינוי יחידה — טוען במקביל מונים ומטלות ליחידה ומעדכן את ה-state
   useEffect(() => {
     if (!selectedUnit) return;
 

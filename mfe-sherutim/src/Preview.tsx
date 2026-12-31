@@ -24,10 +24,15 @@ const CARD_WIDTH = 137.5;
 const COMPACT_CARD_WIDTH = 115;
 const CARD_GAP = 16;
 
+/** בונה פרמטר בודד בפורמט menuParamsList */
 function param(key: string, value: string) {
   return { codeSugParameter: '', parameterKey: key, parameterValue: value };
 }
 
+/**
+ * בונה אובייקט Service (בפורמט שה-shell מצפה לו ב-openService) מתוך מפת פרמטרים:
+ * כל השדות מקבלים ערכי ברירת מחדל, והפרמטרים הופכים ל-menuParamsList.
+ */
 function makeCall(params: Record<string, string>, url?: string) {
   return {
     codeSugObject: 0, textMenuItem: '', kamutknisot: 0, isFavorite: false,
@@ -39,6 +44,10 @@ function makeCall(params: Record<string, string>, url?: string) {
   };
 }
 
+/**
+ * תצוגה מקדימה של השירותים: שורה (או כמה) של כרטיסים — קודם המועדפים ואז השאר.
+ * מספר הכרטיסים בשורה נגזר מהרוחב בפועל. לחיצה על כרטיס פותחת את השירות דרך openService של ה-shell.
+ */
 const Preview: React.FC<Props> = ({ openService, employeeId = '', objectType, onShowAll, rows = 1, compact = false }) => {
   const { categories, sherutim, favorites } = useSherutim(objectType);
 
@@ -54,6 +63,8 @@ const Preview: React.FC<Props> = ({ openService, employeeId = '', objectType, on
   const [columns, setColumns] = useState(0);
   const visibleCount = columns * rows;
 
+  // useEffect: מודד את רוחב השורה ומחשב כמה כרטיסים נכנסים בה (לפחות 1).
+  // ResizeObserver מחשב מחדש בכל שינוי רוחב; רץ מחדש כש-compact משתנה (רוחב כרטיס אחר).
   useEffect(() => {
     const el = rowRef.current;
     if (!el) return;
