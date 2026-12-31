@@ -1,6 +1,7 @@
 import React from 'react';
 import type { AnyPerson } from '../store/personStore';
 import type { PersonType } from '../types/openService';
+import type { PersonRecord } from '../types/personRecord';
 import { SWITCHABLE } from '../hooks/usePersonSwitch';
 import PersonSwitchButton from './PersonSwitchButton';
 
@@ -23,6 +24,7 @@ const ArrowRightIcon: React.FC = () => (
   </svg>
 );
 
+/** שדה מזהה: תווית קטנה מעל ערך (למשל "מס׳ עובד" / 1001) */
 const IdField: React.FC<{ label: string; value: string }> = ({ label, value }) => (
   <div className="flex shrink-0 flex-col">
     <span className="text-xs leading-tight text-[#4A5568]">{label}</span>
@@ -30,6 +32,7 @@ const IdField: React.FC<{ label: string; value: string }> = ({ label, value }) =
   </div>
 );
 
+/** פס skeleton מהבהב (placeholder בזמן טעינה) */
 const Bar: React.FC<{ className: string }> = ({ className }) => (
   <span aria-hidden className={`block animate-pulse rounded bg-[#E2E8F0] ${className}`} />
 );
@@ -94,7 +97,7 @@ export const PortfolioIdentity: React.FC<{ person: AnyPerson | null }> = ({ pers
 };
 
 /** כפתור "החלפת עובד" — הקצה השמאלי של שורה 1 */
-export const PortfolioSwitchButton: React.FC<{ onSwitch: (idnt: string, personType: PersonType) => void }> = ({ onSwitch }) => (
+export const PortfolioSwitchButton: React.FC<{ onSwitch: (idnt: string, personType: PersonType, person?: PersonRecord) => void }> = ({ onSwitch }) => (
   <PersonSwitchButton onPick={onSwitch} objectType={SWITCHABLE} label="החלפת עובד" />
 );
 
@@ -113,7 +116,7 @@ export const PortfolioCloseButton: React.FC<{ onClose: () => void }> = ({ onClos
 
 /** הקצה השמאלי של שורה 1 בכרטיס — החלפת עובד + סגירת התיק */
 export const PortfolioActions: React.FC<{
-  onSwitch: (idnt: string, personType: PersonType) => void;
+  onSwitch: (idnt: string, personType: PersonType, person?: PersonRecord) => void;
   onClose: () => void;
 }> = ({ onSwitch, onClose }) => (
   <div className="flex shrink-0 items-center gap-2">
@@ -130,7 +133,7 @@ export const PortfolioActions: React.FC<{
  */
 export const PortfolioHeaderFallback: React.FC<{
   state: 'loading' | 'notFound';
-  onSwitch: (idnt: string, personType: PersonType) => void;
+  onSwitch: (idnt: string, personType: PersonType, person?: PersonRecord) => void;
   onClose: () => void;
 }> = ({ state, onSwitch, onClose }) => {
   if (state === 'notFound') {

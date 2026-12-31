@@ -39,6 +39,7 @@ const SherutimFull = lazy(() => import('mfe_sherutim/Full'));
 const DigitalObjectsPreview = lazy(() => import('mfe_digital_objects/Preview'));
 const DigitalObjectsFull = lazy(() => import('mfe_digital_objects/Full'));
 
+/** רשימת המקטעים בתיק: לכל מקטע רכיב Preview (תצוגה מקוצרת) ו-Full (דף מלא) שנטענים מה-MFEs */
 export const SECTIONS: Section[] = [
   {
     id: 'sherutim',

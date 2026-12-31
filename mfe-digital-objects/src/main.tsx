@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client';
 import { useEmployeeStore } from 'shell/employeeStore';
 import Preview from './Preview';
 
+// הרצה עצמאית (standalone): מזריקים עובד לדוגמה לסטור של ה-shell, ואז מרנדרים את ה-Preview
 useEmployeeStore.setState({
   employee: {
     id: '1003',

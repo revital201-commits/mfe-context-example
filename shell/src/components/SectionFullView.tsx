@@ -17,6 +17,10 @@ interface Props {
   portfolio?: 'employee' | 'customer';
 }
 
+/**
+ * מציג מקטע במצב מלא (רכיב ה-Full של ה-MFE): מוצא את המקטע לפי prop או :section,
+ * ומעביר לו את מזהה האדם, סוג האדם, פונקציית "חזרה", ה-state מה-Preview, וחיפוש מה-URL (אם נתמך).
+ */
 const SectionFullView: React.FC<Props> = ({ openService, section: sectionProp, portfolio = 'employee' }) => {
   const params = useParams<{ section: string }>();
   const section = sectionProp ?? params.section;

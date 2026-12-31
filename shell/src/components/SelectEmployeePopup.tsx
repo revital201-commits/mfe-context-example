@@ -7,7 +7,9 @@ interface Props {
   onClose: () => void;
 }
 
+/** פופאפ מודאלי לבחירת עובד (משמש את SelectEmployeeGate). לחיצה על הרקע / ✕ / Esc סוגרת */
 export const SelectEmployeePopup: React.FC<Props> = ({ onSelected, onClose }) => {
+  // useEffect: כל עוד הפופאפ מוצג — Escape סוגר אותו. cleanup מסיר את המאזין.
   useEffect(() => {
     const handler = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
     document.addEventListener('keydown', handler);

@@ -22,6 +22,9 @@ function useSherutTitle(id: string | null): string | null {
   const fromState = (location.state as { mfeConfig?: SherutMfeConfig } | null)?.mfeConfig ?? null;
   const [fetched, setFetched] = useState<{ id: string; title: string } | null>(null);
 
+  // useEffect: רץ כשה-id או ה-state משתנים. אם אין id או שהכותרת כבר ב-state — לא עושה כלום.
+  // אחרת מביא את הגדרות השירות מה-API ושומר את הכותרת (יחד עם ה-id שלה).
+  // cancelled — אם ה-id השתנה / הרכיב ירד לפני שהתשובה חזרה, מתעלמים מהתשובה הישנה.
   useEffect(() => {
     if (!id || fromState) return;
     let cancelled = false;
@@ -52,8 +55,11 @@ export function useRouteCrumbs(routeElements: ReactNode): Crumb[] {
   const { pathname, search } = useLocation();
   const person = useSelectedPerson();
   const sherutTitle = useSherutTitle(sherutIdOf(pathname));
+  // הופך את ה-JSX של ה-Routes לאובייקטי route (רק כשה-JSX משתנה)
   const routes = useMemo(() => createRoutesFromChildren(routeElements), [routeElements]);
 
+  // מחשב את רשימת הפירורים: מתחיל ב"דף הבית", עובר על שרשרת ה-routes שתואמת לנתיב,
+  // ולכל route עם handle.crumb מחשב תווית (קבועה או דינמית) ומוסיף פירור עם קישור.
   return useMemo(() => {
     const crumbs: Crumb[] = [HOME];
     const used = new Set<RouteObject>();

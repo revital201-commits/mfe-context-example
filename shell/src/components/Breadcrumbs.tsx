@@ -6,7 +6,7 @@ import { useBreadcrumbStore } from '../store/breadcrumbStore';
 const Separator: React.FC = () => (
   // RTL — החץ מצביע שמאלה, לכיוון הרמה הבאה
   <svg viewBox="0 0 16 16" fill="none" aria-hidden className="size-3.5 shrink-0 text-gray-1">
-    <path d="M10 4L6 8l4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+אטםןפוכס    <path d="M10 4L6 8l4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
 
@@ -26,10 +26,14 @@ const Breadcrumbs: React.FC<Props> = ({ routes }) => {
   const extra = useBreadcrumbStore((s) => s.extra);
 
   // הגנה: MFE שלא ניקה את הפירורים שלו — מאפסים כשיוצאים מהדף שבו הוגדרו
+  // definedAt — הנתיב שבו ה-MFE הגדיר את הפירורים הנוספים
   const definedAt = useRef(pathname);
+  // useEffect: כשהפירורים הנוספים משתנים (ויש כאלה) — זוכרים באיזה נתיב הם הוגדרו
   useEffect(() => {
     if (extra.length) definedAt.current = pathname;
   }, [extra]);
+  // useEffect: בכל שינוי נתיב — אם יש פירורים נוספים והנתיב החדש כבר לא בתוך הנתיב שבו
+  // הם הוגדרו (המשתמש יצא מהדף), מנקים אותם
   useEffect(() => {
     if (extra.length && !pathname.startsWith(definedAt.current)) {
       useBreadcrumbStore.getState().setExtra([]);
@@ -39,6 +43,8 @@ const Breadcrumbs: React.FC<Props> = ({ routes }) => {
   // בדף הבית לא מציגים פירורי לחם
   if (pathname === '/') return null;
 
+  // הרשימה המלאה: פירורי ה-route ואחריהם הפירורים שה-MFE הוסיף.
+  // הפירור האחרון מוצג כטקסט (הדף הנוכחי), השאר כקישורים.
   const crumbs = [...routeCrumbs, ...extra];
   if (!crumbs.length) return null;
 

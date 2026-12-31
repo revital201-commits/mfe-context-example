@@ -7,6 +7,8 @@ const QUERY = '(max-width: 767px)';
 export function useIsMobile() {
   const [isMobile, setIsMobile] = useState(() => window.matchMedia(QUERY).matches);
 
+  // useEffect עם [] — ב-mount נרשם לשינויים ב-media query (ומעדכן מיד פעם אחת),
+  // וב-unmount מסיר את המאזין
   useEffect(() => {
     const mql = window.matchMedia(QUERY);
     const onChange = () => setIsMobile(mql.matches);

@@ -3,5 +3,7 @@
 import { useCurrentEmployee, useIsLoadingPerson } from './personStore';
 export type { EmployeeProfile } from './personStore';
 
+/** שם ישן ל-useCurrentEmployee — העובד הנבחר או null */
 export const useEmployee = useCurrentEmployee;
+/** שם ישן ל-useIsLoadingPerson — האם אדם בטעינה */
 export const useEmployeeLoading = useIsLoadingPerson;

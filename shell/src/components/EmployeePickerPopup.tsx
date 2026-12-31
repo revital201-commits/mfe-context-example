@@ -1,13 +1,20 @@
 import React, { lazy, Suspense, useEffect, useState } from 'react';
-import type { EmployeePickerPopupProps } from '../hooks/useEmployeePickerPopup';
+import type { EmployeePickerPopupProps, SelectedPerson } from '../hooks/useEmployeePickerPopup';
 import type { PersonType } from '../types/openService';
+import type { PersonRecord } from '../types/personRecord';
 import iconClose from '../assets/icons/icon-close.svg';
 
 const SearchEmployeeMFE = lazy(() => import('mfe_search_employee/App'));
 
+/**
+ * פופאפ "אתר משתמש עבור השירות": מטמיע את ה-MFE של חיפוש העובד,
+ * שומר את האדם שנבחר, ובלחיצה על "מעבר לשירות" מחזיר אותו דרך onSelected.
+ */
 const EmployeePickerPopup: React.FC<EmployeePickerPopupProps> = ({ open, objectType, onSelected, onClose }) => {
-  const [picked, setPicked] = useState<{ idnt: string; personType: PersonType } | null>(null);
+  // האדם שנבחר בחיפוש (עוד לא אושר)
+  const [picked, setPicked] = useState<SelectedPerson | null>(null);
 
+  // useEffect: כשהפופאפ פתוח — Escape סוגר אותו. cleanup מסיר את המאזין.
   useEffect(() => {
     if (!open) return;
     const handleKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
@@ -22,9 +29,10 @@ const EmployeePickerPopup: React.FC<EmployeePickerPopupProps> = ({ open, objectT
 
   if (!open) return null;
 
+  /** אישור הבחירה — מעביר את האדם שנבחר להורה (רק אם נבחר) */
   const submit = () => {
     if (picked)
-       onSelected(picked.idnt, picked.personType);
+       onSelected(picked.idnt, picked.personType, picked.person);
   };
 
   return (
@@ -73,7 +81,7 @@ const EmployeePickerPopup: React.FC<EmployeePickerPopupProps> = ({ open, objectT
                   }
                 >
                   <SearchEmployeeMFE
-                    onSelected={(idnt: string, personType: PersonType) => setPicked({ idnt, personType })}
+                    onSelected={(idnt: string, personType: PersonType, person?: PersonRecord) => setPicked({ idnt, personType, person })}
                     objectType={objectType}
                   />
                 </Suspense>

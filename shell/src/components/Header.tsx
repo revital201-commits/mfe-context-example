@@ -40,6 +40,10 @@ const SearchField: React.FC = () => {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
+  // useEffect: רץ כשהפופאפ נפתח (open=true):
+  // 1. מעביר פוקוס לשדה החיפוש.
+  // 2. נרשם ללחיצה מחוץ לרכיב (סוגר), ל-Escape (סוגר) ול-resize (מחשב מחדש רוחב מקסימלי).
+  // cleanup — מסיר את כל המאזינים כשהפופאפ נסגר.
   useEffect(() => {
     if (!open) return;
 

@@ -9,6 +9,8 @@ import { useEffect } from 'react';
  * ⚠️ התאם את התנאי (data.type) ואת שמות השדות לצורת ההודעה האמיתית שה-iframe שולח.
  */
 export function useIframeFocusEvent(onFocus?: (id: string, url: string) => void) {
+  // useEffect: אם הועבר onFocus — מאזין להודעות postMessage מה-iframe; הודעה מסוג
+  // 'digital-object:focus' עם url מפעילה את onFocus. cleanup מסיר את המאזין.
   useEffect(() => {
     if (!onFocus) return;
 

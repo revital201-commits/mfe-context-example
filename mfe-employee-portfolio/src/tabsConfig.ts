@@ -13,6 +13,7 @@ export const MORE_DATA_TAB = {
   iconUrl: 'https://api.iconify.design/mdi/dots-horizontal-circle-outline.svg',
 } as const;
 
+/** בונה את טאב "מידע נוסף" הסינתטי (id=-1) עם הקבועים שלמעלה וכתובת הנתונים שהתקבלה */
 export function buildMoreDataTab(dataUrl: string): TabConfig {
   return {
     id: SYNTHETIC_MORE_DATA_TAB_ID,
@@ -248,7 +249,12 @@ const MOCK_TAB_DATA: Record<string, TabData> = {
   },
 };
 
+/**
+ * ממיר הגדרת טאב גולמית מה-API (שמות שדות באותיות גדולות + Menu_Params_list)
+ * לאובייקט TabConfig נוח: מזהה, שמות, ומתוך הפרמטרים — כותרת, צבע, סדר וכתובת הנתונים.
+ */
 export function normalizeTab(raw: RawTabConfig): TabConfig {
+  // מחזיר את ערך הפרמטר לפי מפתח מתוך Menu_Params_list (או '' אם אין)
   const getParam = (key: string) =>
     raw.Menu_Params_list.find(p => p.PARAMETER_KEY === key)?.PARAMETER_VALUE ?? '';
 
@@ -278,6 +284,11 @@ const OBJECT_TYPE_CODE: Record<PersonType, number> = { employee: 1, customer: 2,
 // is re-acquired. A type's entry is cleared on failure so a later mount can retry.
 const tabsConfigCache = new Map<PersonType, Promise<TabConfig[]>>();
 
+/**
+ * מחזיר את הגדרות הטאבים לסוג אדם, עם מטמון לפי סוג: בקריאה הראשונה טוען ושומר את ה-Promise,
+ * בקריאות הבאות מחזיר מהמטמון. בכישלון — מוחק מהמטמון כדי לאפשר ניסיון חוזר.
+ * מחזיר עותק של המערך כדי שהקורא לא ישנה את המערך המשותף.
+ */
 export function fetchTabsConfig(personType: PersonType): Promise<TabConfig[]> {
   let cached = tabsConfigCache.get(personType);
   if (!cached) {
@@ -292,6 +303,10 @@ export function fetchTabsConfig(personType: PersonType): Promise<TabConfig[]> {
   return cached.then(tabs => [...tabs]);
 }
 
+/**
+ * הטעינה בפועל של הגדרות הטאבים: אין כתובת API מוגדרת — מחזיר mock מסונן לפי קוד הסוג;
+ * אחרת — קורא לשרת עם objectType. בשני המקרים מנרמל כל טאב.
+ */
 async function loadTabsConfig(personType: PersonType): Promise<TabConfig[]> {
   const code = OBJECT_TYPE_CODE[personType];
   if (!TABS_CONFIG_URL) {
@@ -302,6 +317,10 @@ async function loadTabsConfig(personType: PersonType): Promise<TabConfig[]> {
   return data.map(normalizeTab);
 }
 
+/**
+ * מביא את נתוני טאב עבור עובד: במצב mock — לפי שם ה-endpoint (Get<Name>) מתוך ה-URL,
+ * קודם נתונים ייעודיים לעובד, אחרת נתוני ברירת מחדל, אחרת טאב ריק. אחרת — קריאת HTTP אמיתית.
+ */
 export async function fetchTabData(dataUrl: string, employeeId: string): Promise<TabData> {
   if (!TABS_CONFIG_URL) {
     await new Promise(r => setTimeout(r, 300));

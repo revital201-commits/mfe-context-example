@@ -85,6 +85,7 @@ const ReportRow: React.FC<{ item: ReportItem }> = ({ item }) => (
   </article>
 );
 
+/** כרטיס "דיווחים": כותרת + רשימה נגללת של REPORTS */
 const ReportsCard: React.FC = () => (
   <section className="flex flex-col rounded-lg border border-[#E2E8F0] bg-white p-4">
     {/* כותרת — Figma 17:11883 */}

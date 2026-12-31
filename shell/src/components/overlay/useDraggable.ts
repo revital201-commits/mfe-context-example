@@ -10,6 +10,7 @@ interface DragState {
   max: Offset;
 }
 
+/** מגביל ערך לטווח [min, max] (אם max < min — max נחשב כ-min) */
 const clamp = (v: number, min: number, max: number) => Math.min(Math.max(v, min), Math.max(min, max));
 
 /**
@@ -30,6 +31,11 @@ export function useDraggable(targetRef: RefObject<HTMLElement>) {
     };
   }, [targetRef]);
 
+  /**
+   * תחילת גרירה: רק בכפתור שמאלי ולא על כפתור בתוך הידית.
+   * שומר את מיקום העכבר, ההזזה הנוכחית והגבולות, ו"לוכד" את המצביע
+   * כדי להמשיך לקבל אירועים גם כשהעכבר יוצא מהידית.
+   */
   const onPointerDown = useCallback((e: PointerEvent<HTMLElement>) => {
     if (e.button !== 0 || (e.target as HTMLElement).closest('button') || !targetRef.current) return;
     const { min, max } = bounds(offset, e.currentTarget.getBoundingClientRect().height);
@@ -37,6 +43,7 @@ export function useDraggable(targetRef: RefObject<HTMLElement>) {
     e.currentTarget.setPointerCapture(e.pointerId);
   }, [bounds, offset, targetRef]);
 
+  /** בזמן גרירה: ההזזה החדשה = ההזזה בהתחלה + המרחק שהעכבר זז, מוגבלת לגבולות */
   const onPointerMove = useCallback((e: PointerEvent<HTMLElement>) => {
     const d = drag.current;
     if (!d) return;
@@ -46,6 +53,7 @@ export function useDraggable(targetRef: RefObject<HTMLElement>) {
     });
   }, []);
 
+  /** סיום גרירה (שחרור / ביטול) */
   const onPointerUp = useCallback(() => { drag.current = null; }, []);
 
   /** מחזיר את החלון לתוך המסך — אחרי שינוי גודל (החלון גדל למעלה ולימין ועלול לצאת) */

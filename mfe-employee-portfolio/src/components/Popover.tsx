@@ -18,6 +18,8 @@ const Popover: React.FC<Props> = ({ anchor, onClose, children }) => {
   const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
 
   // RTL: align the popover's right edge with the anchor's, clamped to the viewport.
+  // useLayoutEffect: לפני הציור — מודד את העוגן ואת רוחב החלונית ומחשב מיקום (מתחת לעוגן,
+  // מיושר לימין, לא חורג מהמסך). עד שהמיקום מחושב החלונית מוסתרת (visibility: hidden).
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -27,6 +29,8 @@ const Popover: React.FC<Props> = ({ anchor, onClose, children }) => {
     setPos({ top: r.bottom + GAP, left });
   }, [anchor]);
 
+  // useEffect: נרשם לאירועים שסוגרים את החלונית — לחיצה מחוץ לחלונית ולעוגן, Escape,
+  // גלילה (בכל אלמנט — capture) ושינוי גודל חלון. cleanup מסיר את כולם.
   useEffect(() => {
     const onPointerDown = (e: MouseEvent) => {
       const target = e.target as Node;

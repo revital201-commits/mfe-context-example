@@ -16,10 +16,12 @@ interface Props {
   backToPreview?: () => void;
 }
 
+/** בונה פרמטר בודד בפורמט menuParamsList */
 function param(key: string, value: string) {
   return { codeSugParameter: '', parameterKey: key, parameterValue: value };
 }
 
+/** בונה אובייקט Service (בפורמט של openService ב-shell) מתוך מפת פרמטרים */
 function makeCall(params: Record<string, string>, url?: string) {
   return {
     codeSugObject: 0, textMenuItem: '', kamutknisot: 0, isFavorite: false,
@@ -53,6 +55,8 @@ const CardTitle: React.FC<{ title: string }> = ({ title }) => {
   const ref = useRef<HTMLSpanElement>(null);
   const [truncated, setTruncated] = useState(false);
 
+  // useEffect: בודק אם הטקסט נחתך (scrollWidth > clientWidth), ובודק שוב בכל שינוי גודל
+  // (ResizeObserver) או שינוי כותרת. cleanup מנתק את ה-observer.
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -177,6 +181,10 @@ const EmptyFavorites: React.FC = () => (
 
 /* ===================== Full ===================== */
 
+/**
+ * תצוגה מלאה של השירותים: חיפוש חופשי, שורת קטגוריות (כולל "מועדפים"), ופאנל כרטיסים.
+ * חיפוש גובר על הקטגוריה; כרטיס פותח את השירות, וכוכב מסמן/מבטל מועדף.
+ */
 const Full: React.FC<Props> = ({ openService, employeeId = '', objectType, navigate, backToPreview }) => {
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>(FAVORITES_ID);
   const [searchQuery, setSearchQuery] = useState('');
@@ -201,6 +209,8 @@ const Full: React.FC<Props> = ({ openService, employeeId = '', objectType, navig
   const rootRef = useRef<HTMLDivElement>(null);
   const [rootHeight, setRootHeight] = useState<number | undefined>(undefined);
 
+  // useEffect עם [] — מחשב גובה = גובה החלון פחות המיקום העליון של הרכיב,
+  // ומחשב מחדש ב-resize של החלון או בשינוי גודל ה-body. cleanup מסיר את המאזינים.
   useEffect(() => {
     const el = rootRef.current;
     if (!el) return;
@@ -218,6 +228,8 @@ const Full: React.FC<Props> = ({ openService, employeeId = '', objectType, navig
     };
   }, []);
 
+  // השירותים להצגה: בחיפוש — כל השירותים שהכותרת שלהם מכילה את הטקסט;
+  // בטאב "מועדפים" — המועדפים; אחרת — השירותים של הקטגוריה שנבחרה
   const visibleSherutim = useMemo(() => {
     if (isSearching) {
       return sherutim.filter(s => s.title.includes(trimmedQuery));
@@ -234,6 +246,7 @@ const Full: React.FC<Props> = ({ openService, employeeId = '', objectType, navig
   // אך לא כשבחורה קטגוריה ספציפית
   const showCategoryIconOnCards = isSearching || selectedCategoryId === FAVORITES_ID;
 
+  /** בחירת קטגוריה — מנקה את החיפוש (כדי שהקטגוריה תוצג) ומעדכן את הנבחרת */
   const selectCategory = (id: string) => {
     setSearchQuery('');
     setSelectedCategoryId(id);

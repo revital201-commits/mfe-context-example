@@ -17,6 +17,7 @@ const STATUS_LABEL: Record<TaskStatus, string> = {
   managed: 'מתנהל',
 };
 
+/** תגית סטטוס צבעונית לפי סוג הסטטוס */
 const StatusTag: React.FC<{ status: TaskStatus }> = ({ status }) => (
   <span
     className={`flex items-center justify-center overflow-hidden rounded-[999px] px-[10px] py-0.5 whitespace-nowrap font-normal ${STATUS_STYLE[status]}`}
@@ -34,6 +35,7 @@ const Cell: React.FC<{ className?: string; children: React.ReactNode }> = ({ cla
   </td>
 );
 
+/** תא כותרת בטבלה */
 const HeadCell: React.FC<{ className?: string; children: React.ReactNode }> = ({ className, children }) => (
   <th scope="col" className={`px-4 py-2 ${className ?? ''}`}>
     <div className="flex h-7 items-center justify-end p-1">

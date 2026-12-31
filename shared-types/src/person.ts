@@ -29,5 +29,9 @@ export interface CustomerProfile {
 
 export type AnyPerson = EmployeeProfile | CustomerProfile;
 
-// The discriminant of the person union — e.g. 'employee' | 'customer'.
-export type PersonType = AnyPerson['type'];
+/**
+ * סוג האובייקט שהשירות / הטאבים מיועדים לו (objectType מהשרת: 1 = עובד, 2 = לקוח, 3 = משתמש).
+ * רחב מ-AnyPerson['type']: 'mishtamesh' הוא המשתמש המחובר, לא אדם שנטען לתיק.
+ * כך הוא מוגדר ב-shell (types/openService.ts), ב-mfe-sherutim וב-mfe-employee-portfolio.
+ */
+export type PersonType = 'employee' | 'customer' | 'mishtamesh';

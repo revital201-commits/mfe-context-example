@@ -1,13 +1,10 @@
 import { useCallback, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import type { PersonType } from '../types/openService';
+import type { PersonRecord } from '../types/personRecord';
+import { portfolioTarget } from '../utils/portfolioTarget';
 import { useConfirmDialog } from './useConfirmDialog';
 
-/** סוגי האנשים שיש להם תיק, והפרמטר ב-URL שמזהה אותם */
-const PORTFOLIOS: Partial<Record<PersonType, { path: string; param: string }>> = {
-  employee: { path: '/employee-portfolio', param: 'employeeId' },
-  customer: { path: '/customer-portfolio', param: 'customerId' },
-};
 /** מי מופיע בחיפוש של "החלפה" */
 export const SWITCHABLE: PersonType[] = ['employee', 'customer'];
 
@@ -16,7 +13,7 @@ const SERVICE_OPEN = /\/sherutim\/[^/]+/;
 
 /**
  * החלפת האדם בתוך התיק — מקבל את האדם שנבחר (ב-PersonSwitchButton) ומבצע את המעבר.
- * מקור האמת הוא ה-URL: משנים רק את הפרמטר (employeeId / customerId), וה-Layout טוען ומעדכן את personStore.
+ * מקור האמת הוא ה-URL: משנים את הפרמטר (employeeId / customerId) ומעבירים את האובייקט שנבחר ב-state; ה-Layout מעדכן את personStore (useLoadPerson).
  * - אותו סוג — ה-pathname נשמר (שירות / מקטע / אוברליי נשארים פתוחים ומתעדכנים לאדם החדש).
  * - סוג אחר — מעבר לראש התיק של הסוג השני.
  * - שירות פתוח — אישור לפני ההחלפה (המעטפת לא יודעת אם יש בו שינויים שלא נשמרו).
@@ -31,8 +28,15 @@ export function usePersonSwitch(currentType: PersonType, currentId: string) {
   const locationRef = useRef(location);
   locationRef.current = location;
 
-  const switchTo = useCallback(async (idnt: string, personType: PersonType) => {
-    const target = PORTFOLIOS[personType];
+  /**
+   * מבצע החלפה לאדם idnt מסוג personType:
+   * - סוג לא נתמך או אותו אדם — לא עושה כלום.
+   * - אם שירות פתוח — מבקש אישור (ויוצא אם בוטל).
+   * - אותו סוג — מעדכן רק את הפרמטר ב-URL באותו נתיב, ומחליף ב-state רק את person.
+   * - סוג אחר — מנווט לתיק של הסוג השני.
+   */
+  const switchTo = useCallback(async (idnt: string, personType: PersonType, person?: PersonRecord) => {
+    const target = portfolioTarget(personType, idnt, person);
     if (!target) return;
     const sameType = personType === currentType;
     if (sameType && idnt === currentId) return;
@@ -52,10 +56,10 @@ export function usePersonSwitch(currentType: PersonType, currentId: string) {
     if (sameType) {
       const params = new URLSearchParams(search);
       params.set(target.param, idnt); // פרמטר רגיל גובר על זה שבתוך q (Helper.getParam)
-      // state נשמר — בו נמצא ה-mfeConfig של שירות פתוח
-      navigate({ pathname, search: params.toString() }, { state });
+      // שאר ה-state נשמר — בו נמצא ה-mfeConfig של שירות פתוח; person תמיד נדרס, גם ב-undefined
+      navigate({ pathname, search: params.toString() }, { state: { ...state, ...target.state } });
     } else {
-      navigate(`${target.path}?${target.param}=${encodeURIComponent(idnt)}`);
+      navigate(target.url, { state: target.state });
     }
   }, [confirm, navigate, currentType, currentId]);
 

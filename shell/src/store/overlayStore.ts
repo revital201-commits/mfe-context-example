@@ -17,6 +17,8 @@ interface OverlayStore {
 export const useOverlayStore = create<OverlayStore>((set) => ({
   openServiceId: null,
   nudgeCount: 0,
+  /** מסמן איזה שירות פתוח כרגע באוברליי (null = נסגר) */
   setOpen: (id) => set({ openServiceId: id }),
+  /** מעלה את המונה ב-1 — ServiceOverlay מאזין לשינוי ומפעיל אנימציית הבהוב */
   nudge: () => set((s) => ({ nudgeCount: s.nudgeCount + 1 })),
 }));

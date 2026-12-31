@@ -26,6 +26,8 @@ const App: React.FC<Props> = ({ extendedTabDataUrl, selectedActiveTab, headerSta
 
   // Base tabs depend on the person — the menu on its type, the data on its id.
   // Reload when either changes (the menu itself is cached per type in tabsConfig).
+  // useEffect: כשסוג האדם או המזהה שלו משתנים — טוען את הטאבים הבסיסיים ונתוניהם.
+  // loadBaseTabs מחזיר פונקציית ביטול, שמוחזרת כ-cleanup (מבטלת טעינה ישנה).
   useEffect(() => {
     if (!person?.id) return;
     return loadBaseTabs(person.type, person.id);
@@ -33,6 +35,8 @@ const App: React.FC<Props> = ({ extendedTabDataUrl, selectedActiveTab, headerSta
 
   // The "more data" tab depends on the person + the extended-data URL, so it loads
   // (or clears) on its own without re-triggering the base-tabs fetch above.
+  // useEffect: כשהאדם או כתובת הנתונים המורחבים משתנים — טוען (או מנקה) את טאב "מידע נוסף".
+  // ה-cleanup מבטל טעינה קודמת שעוד לא הסתיימה.
   useEffect(() => {
     return loadMoreDataTab(person?.id, extendedTabDataUrl);
   }, [person?.id, extendedTabDataUrl, loadMoreDataTab]);

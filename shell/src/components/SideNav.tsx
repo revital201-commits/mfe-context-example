@@ -5,6 +5,7 @@ import type { MenuItem } from '../services/menuService';
 
 /** פעיל: בדיוק ב-path שלו, או מתחת לאחת הקידומות ב-matches (פריט עם path '/' — רק בדף הבית עצמו) */
 const isActive = (item: MenuItem, pathname: string) => {
+  // under — האם הנתיב הנוכחי הוא p עצמו או נתיב שמתחתיו
   const under = (p: string) => pathname === p || pathname.startsWith(p + '/');
   if (item.matches?.some(under)) return true;
   if (item.matches?.length && item.path === '/') return false;

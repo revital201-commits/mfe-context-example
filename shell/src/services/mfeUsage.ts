@@ -26,6 +26,7 @@ const CARRIED_HEADER = Symbol('mfeUsage.carriedHeader');
 type TrackedConfig = InternalAxiosRequestConfig &
   MfeUsageRequestConfig & { [CARRIED_HEADER]?: true };
 
+/** בונה את המפתח ב-sessionStorage עבור MFE מסוים */
 function storageKey(idntMfe: string): string {
   return `${STORAGE_PREFIX}${idntMfe}`;
 }
@@ -82,6 +83,8 @@ export interface MfeUsageRequestConfig {
  * @param idntMfe  המזהה הייחודי של ה-MFE (זהה למה שה-middleware בשרת מצפה לו)
  */
 export function attachMfeUsageInterceptor(instance: AxiosInstance, idntMfe: string): void {
+  // interceptor לבקשה: רץ לפני כל בקשה. אם זו הבקשה הראשונה של ה-MFE בטאב —
+  // מוסיף את הכותרת ומסמן את ה-config; אחרת מחזיר את ה-config כמו שהוא.
   instance.interceptors.request.use((config: TrackedConfig) => {
     if (config.skipMfeUsage) return config;
     if (!claimFirstMfeCall(idntMfe)) return config;

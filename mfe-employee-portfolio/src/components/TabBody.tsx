@@ -23,6 +23,7 @@ interface Props {
  * ופותח/סוגר את השורה המורחבת. להתראות וללינקים יש popover בלבד.
  */
 const TabBody: React.FC<Props> = ({ data, expanded: isExpanded, onToggleExpanded: toggleExpanded }) => {
+  // מחלץ מהנתונים: שדות (basic בלי שדות שכבר בכותרת + murchav), התראות ולינקים — רק לא-ריקים
   const { fields, alerts, links } = useMemo(() => ({
     fields: [
       ...nonEmpty(data.basicData).filter(([l]) => !HEADER_FIELD_LABELS.has(l)),
@@ -39,10 +40,13 @@ const TabBody: React.FC<Props> = ({ data, expanded: isExpanded, onToggleExpanded
   }, []);
   const hiddenFields = fields.filter(([l]) => hiddenLabels.includes(l));
 
+  // איזה popover פתוח (התראות / לינקים) ועל איזה כפתור הוא מעוגן
   const [open, setOpen] = useState<{ tool: Tool; anchor: HTMLElement } | null>(null);
   const close = useCallback(() => setOpen(null), []);
+  // useEffect: כשהנתונים משתנים (מעבר טאב / עובד) — סוגר popover פתוח
   useEffect(() => { setOpen(null); }, [data]);
 
+  /** מחזיר handler ללחיצה: אם ה-popover של הכלי פתוח — סוגר; אחרת פותח אותו מעוגן לכפתור */
   const toggleTool = (tool: Tool) => (e: React.MouseEvent<HTMLElement>) => {
     const anchor = e.currentTarget;
     setOpen(curr => (curr?.tool === tool ? null : { tool, anchor }));
