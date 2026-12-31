@@ -29,6 +29,11 @@ Follow the steps below **in order**. Do not skip steps.
 
 ## Why the order matters (from the README)
 
+- **`shared-types` must be built before the shell.**
+  The shell depends on the internal package `@org/shared-types` (`file:../shared-types`), whose
+  `package.json` points at `dist/index.d.ts`. `dist` is gitignored, so on a fresh clone or after the
+  package's `src` changes, the shell fails with `Cannot find module '@org/shared-types'` until it is built.
+
 - **shell must always be built before the MFEs.**
   All MFEs import shared Zustand stores (`shell/store`, `shell/employeeStore`) via
   Module Federation. The shell's `remoteEntry.js` must exist on disk before any MFE
@@ -45,13 +50,14 @@ Follow the steps below **in order**. Do not skip steps.
 so the browser keeps serving the previous build with no visible sign that it is out of date.
 This looks exactly like "my change didn't work".
 
-Run this first whenever the repo changed. Rebuild every package it flags:
+Run this first whenever the repo changed. Rebuild every package it flags (if `shared-types` is flagged,
+rebuild it first — Step 1b — and then the shell):
 
 ```bash
 cd "$(git rev-parse --show-toplevel)"
-for d in shell mfe-tasks mfe-search-employee mfe-employee-portfolio mfe-digital-objects mfe-sherut-exemplat mfe-sherutim; do
+for d in shared-types shell mfe-tasks mfe-search-employee mfe-employee-portfolio mfe-digital-objects mfe-sherut-exemplat mfe-sherutim; do
   s=$(find "$d/src" -type f \( -name "*.ts" -o -name "*.tsx" -o -name "*.css" \) -printf '%T@\n' 2>/dev/null | sort -rn | head -1 | cut -d. -f1)
-  b=$(find "$d/dist" -name "*.js" -printf '%T@\n' 2>/dev/null | sort -rn | head -1 | cut -d. -f1)
+  b=$(find "$d/dist" \( -name "*.js" -o -name "*.d.ts" \) -printf '%T@\n' 2>/dev/null | sort -rn | head -1 | cut -d. -f1)
   if [ -z "$b" ]; then echo "✗ $d — no dist, must build"
   elif [ "$s" -gt "$b" ]; then echo "✗ $d — STALE, source is newer than build"
   else echo "✓ $d — build is current"; fi
@@ -71,7 +77,7 @@ existence check does not.
 
 ```bash
 cd "$(git rev-parse --show-toplevel)"
-for dir in shell mfe-tasks mfe-search-employee mfe-employee-portfolio mfe-digital-objects mfe-sherut-exemplat mfe-sherutim; do
+for dir in shared-types shell mfe-tasks mfe-search-employee mfe-employee-portfolio mfe-digital-objects mfe-sherut-exemplat mfe-sherutim; do
   if [ ! -d "$dir/node_modules" ] || ! (cd "$dir" && npm ls --depth=0 >/dev/null 2>&1); then
     echo "==> Installing $dir..."
     (cd "$dir" && npm install)
@@ -83,7 +89,21 @@ done
 
 ---
 
-## Step 2 — Build the shell (MUST be first)
+## Step 1b — Build the internal package `@org/shared-types` (before the shell)
+
+Shared TypeScript types, consumed by the shell as `file:../shared-types`. It is not a server and has no
+port — just compile it:
+
+```bash
+cd "$(git rev-parse --show-toplevel)/shared-types"
+npm run build
+```
+
+Confirm `dist/index.d.ts` exists before moving on.
+
+---
+
+## Step 2 — Build the shell (MUST be before the MFEs)
 
 > **Windows: stop the preview server before rebuilding.**
 > A running `vite preview` holds an open handle on the files in `dist`, and the build fails with
@@ -185,6 +205,7 @@ Get-Process -Name node | Where-Object { $_.MainWindowTitle -eq '' } | Stop-Proce
 | **Code changes don't show in the browser after a `git pull`** | A pull updates source but builds nothing — `vite preview` still serves the old `dist` | Run the Step 0 staleness check, rebuild what it flags, hard-reload (Ctrl+F5) |
 | Build fails with `Permission denied` / `EPERM` writing to `dist` | Windows: the running `vite preview` holds the files open | Stop that port's server, rebuild, restart it (Step 2 note) |
 | Build fails with `Rollup failed to resolve import "<pkg>"` | `node_modules` exists but is stale — the package was added to `package.json` later | `npm install` in that package; Step 1's `npm ls` check prevents this |
+| Shell build / `tsc` fails with `Cannot find module '@org/shared-types'` | `shared-types/dist` missing (fresh clone — `dist` is gitignored) | Run Step 1b, then rebuild the shell |
 | MFE build fails with "Cannot find module 'shell/store'" | Shell not built yet | Run Step 2 first |
 | Blank page or "Failed to fetch dynamically imported module" | Wrong port or CORS | Make sure all 7 preview servers are running |
 | Sherut MFE shows error state | `mfe-sherut-exemplat` not running on :3005 | Run `cd mfe-sherut-exemplat && npm run build && npm run preview` |
